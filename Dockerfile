@@ -49,7 +49,9 @@ USER node
 
 EXPOSE 8080
 
+# 127.0.0.1 y no localhost: en Alpine localhost resuelve primero a ::1 y el
+# servidor standalone escucha solo en IPv4, asi que el healthcheck fallaria.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD wget -q --spider http://localhost:8080/ || exit 1
+  CMD wget -q --spider http://127.0.0.1:8080/ || exit 1
 
 CMD ["node", "server.js"]
