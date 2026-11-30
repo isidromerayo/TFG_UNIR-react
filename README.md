@@ -130,6 +130,23 @@ pnpm build
 pnpm start
 ```
 
+### Imagen Docker y despliegue
+
+La imagen de producción se construye con `Dockerfile` (build de Next.js con pnpm y
+`output: 'standalone'`; runtime `node:24-alpine` no privilegiado, usuario `node`, puerto
+`8080`):
+
+```bash
+docker build -t isidromerayo/frontend-react-tfg:0.3.0 .
+docker run --rm -p 8080:8080 isidromerayo/frontend-react-tfg:0.3.0
+```
+
+La URL de la API (`NEXT_PUBLIC_API_URL`) se inlinea en la build con
+`https://tfg-api.estilolibre.eu/api`. El workflow `Release` publica
+`isidromerayo/frontend-react-tfg:<version>` y `:latest` en Docker Hub, crea el tag y la
+GitHub Release; el despliegue en el homelab (Coolify,
+`https://tfg-react.estilolibre.eu`) lo gobierna la última release mediante un poller.
+
 ### Linter
 
 ```bash
@@ -403,6 +420,6 @@ Este proyecto es parte del TFG de UNIR - Frameworks frontend JavaScript: Anális
 
 ---
 
-**Versión**: 0.2.2  
+**Versión**: 0.3.0  
 **Node.js**: 22.x  
 **Package Manager**: pnpm 10.17.1
