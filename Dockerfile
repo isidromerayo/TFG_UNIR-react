@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Etapa 1: build de Next.js con pnpm (version fijada en package.json)
 # -----------------------------------------------------------------------------
-FROM docker.io/library/node:24-alpine AS build
+FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
 WORKDIR /app
 
 # corepack instala la version exacta de pnpm declarada en packageManager.
@@ -25,7 +25,7 @@ RUN pnpm run build
 # -----------------------------------------------------------------------------
 # Etapa 2: runtime Node no privilegiado con el servidor standalone de Next.js
 # -----------------------------------------------------------------------------
-FROM docker.io/library/node:24-alpine AS runtime
+FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production \
