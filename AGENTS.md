@@ -205,3 +205,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## SCA (Syft + Grype)
+
+- `./scripts/security-check.sh` ejecuta Syft y Grype además del resto de comprobaciones.
+- Workflow `sca.yml`: SBOM CycloneDX + Grype (`CRITICAL`/`HIGH` con parche bloquean) y cron diario de la imagen publicada.
+- Versiones en `.sca-tools.env`; imágenes base fijadas por digest y renovadas por Dependabot (`docker`).
+- Excepciones en `.grype.yaml`, siempre registradas en `docs/security/accepted-advisories.md`.
+- Detalle: `docs/security/sca-tooling.md`.
