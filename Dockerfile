@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Etapa 1: build de Next.js con pnpm (version fijada en package.json)
 # -----------------------------------------------------------------------------
-FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
+FROM docker.io/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS build
 WORKDIR /app
 
 # corepack instala la version exacta de pnpm declarada en packageManager.
@@ -25,7 +25,18 @@ RUN pnpm run build
 # -----------------------------------------------------------------------------
 # Etapa 2: runtime Node no privilegiado con el servidor standalone de Next.js
 # -----------------------------------------------------------------------------
-FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
+FROM docker.io/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS runtime
+
+# El tag fijado por digest puede ser anterior a los parches de los repos Alpine
+# (OpenSSL, busybox, zlib...). apk upgrade los trae en el build para que Grype no
+# falle en HIGH/CRITICAL con parche sobre la imagen publicada.
+# npm/corepack no se usan en runtime (solo `node server.js`) y su arbol embebido
+# (tar, glob, minimatch) arrastraba hallazgos sin parche publicado: se retiran.
+USER root
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+           /usr/local/lib/node_modules/corepack /usr/local/bin/corepack
+
 WORKDIR /app
 
 ENV NODE_ENV=production \
