@@ -137,8 +137,8 @@ La imagen de producción se construye con `Dockerfile` (build de Next.js con pnp
 `8080`):
 
 ```bash
-docker build -t isidromerayo/frontend-react-tfg:0.3.0 .
-docker run --rm -p 8080:8080 isidromerayo/frontend-react-tfg:0.3.0
+docker build -t isidromerayo/frontend-react-tfg:0.3.2 .
+docker run --rm -p 8080:8080 isidromerayo/frontend-react-tfg:0.3.2
 ```
 
 La URL de la API (`NEXT_PUBLIC_API_URL`) se inlinea en la build con
@@ -420,6 +420,6 @@ Este proyecto es parte del TFG de UNIR - Frameworks frontend JavaScript: Anális
 
 ---
 
-**Versión**: 0.3.0  
+**Versión**: 0.3.2  
 **Node.js**: 22.x  
 **Package Manager**: pnpm 10.17.1
