@@ -12,6 +12,12 @@
 `.github/dependabot.yml` declara el ecosistema `docker`, que abre un PR semanal cuando se publica
 una nueva versión o digest. No se usan etiquetas mutables.
 
+El digest fijado puede ser anterior a los parches publicados en los repos Alpine (OpenSSL, busybox…).
+Por eso la etapa runtime ejecuta `apk upgrade --no-cache`: sin él, el escaneo de la imagen falla en
+`CRITICAL`/`HIGH` con parche aunque Dependabot esté al día. Además se retiran `npm` y `corepack`
+del runtime (solo se ejecuta `node server.js`): su árbol embebido (`tar`, `glob`, `minimatch`)
+arrastraba hallazgos sin versión de npm parcheada.
+
 ## SBOM
 
 `sca.yml` genera con Syft un SBOM CycloneDX JSON:
