@@ -8,8 +8,7 @@ imagen Docker, no de las dependencias declaradas.
 
 ## Estado
 
-**in progress** (rama `security/sca-runtime-hardening`, pendiente de PR y de
-publicar una imagen nueva).
+**done** (PR #311, release v0.3.2).
 
 ## Qué fallaba
 
@@ -41,7 +40,8 @@ imagen ya publicada, así que seguía fallando cada día.
 - Se actualiza el digest de la base en la etapa de build aunque no se escanea:
   evita partir de un `node:24-alpine` obsoleto.
 
-## Pendiente
+## Resultado
 
-- PR + squash, y una release (`release.yml`) que publique `latest` para que el
-  cron de la imagen vuelva a verde.
+PR fusionada (squash) y release v0.3.2 publicada: `latest` y `0.3.2` comparten
+digest. `sca.yml` por `workflow_dispatch` sobre `main` → job *Imagen publicada*
+en **success** (antes: 1 `CRITICAL` + 46 `HIGH`).
