@@ -422,4 +422,4 @@ Este proyecto es parte del TFG de UNIR - Frameworks frontend JavaScript: Anális
 
 **Versión**: 0.3.2  
 **Node.js**: 24.23.0  
-**Package Manager**: pnpm 10.17.1
+**Package Manager**: pnpm 10.34.9

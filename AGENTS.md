@@ -3,7 +3,7 @@
 ## Project
 
 - **Next.js 16.4.5** (Pages Router — *not* App Router), **React 19.3.1**, **TypeScript 5.9.3**
-- **pnpm 10.17.1** (`packageManager`) — never npm; `.npmrc` sets `shamefully-hoist=true`
+- **pnpm 10.34.9** (`packageManager`) — never npm; `.npmrc` sets `shamefully-hoist=true`
 - Toolchain: Jest 30.5.2 + Testing Library, Cypress 16.2.1 (component + e2e), ESLint 9 flat config,
   pa11y-ci 5 stack, Zustand 5, Axios, SweetAlert2, react-hook-form + yup
 - Frontend of the TFG UNIR system. Backend is Spring Boot on `:8080` (`NEXT_PUBLIC_API_URL`, default
@@ -127,7 +127,7 @@ docs/plans/     # execution records: YYYY-MM-DD-brief-description.md
 `.github/workflows/`: `node.js.yml` (lint → build), `tests.yml` (Jest + Cypress component + e2e,
 coverage comment, SonarCloud), `security.yml` (scheduled/PR audit, Snyk, OSV, accepted-advisory
 recheck), `codeql.yml`, `a11y.yml` (pa11y weekly/dispatch, `continue-on-error` — informative).
-All jobs: Node 24.23.0, `pnpm 10.17.1`, `pnpm install --frozen-lockfile`, every third-party action
+All jobs: Node 24.23.0, `pnpm 10.34.9`, `pnpm install --frozen-lockfile`, every third-party action
 pinned to a 40-char SHA, secrets never used in `if:` (guard with `if: env.X != ''`).
 
 ## Quirks
