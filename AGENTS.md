@@ -127,7 +127,7 @@ docs/plans/     # execution records: YYYY-MM-DD-brief-description.md
 `.github/workflows/`: `node.js.yml` (lint → build), `tests.yml` (Jest + Cypress component + e2e,
 coverage comment, SonarCloud), `security.yml` (scheduled/PR audit, Snyk, OSV, accepted-advisory
 recheck), `codeql.yml`, `a11y.yml` (pa11y weekly/dispatch, `continue-on-error` — informative).
-All jobs: Node 22.x, `pnpm 10.17.1`, `pnpm install --frozen-lockfile`, every third-party action
+All jobs: Node 24.23.0, `pnpm 10.17.1`, `pnpm install --frozen-lockfile`, every third-party action
 pinned to a 40-char SHA, secrets never used in `if:` (guard with `if: env.X != ''`).
 
 ## Quirks
