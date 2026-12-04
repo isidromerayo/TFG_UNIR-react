@@ -3,6 +3,9 @@
   "version": "0.3.2",
   "private": true,
   "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=24.23.0 <25"
+  },
   "scripts": {
     "a11y": "pa11y-ci",
     "dev": "next dev",

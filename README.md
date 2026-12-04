@@ -68,7 +68,7 @@ timeline
 - **Next.js 16.4.5** (Active LTS) con **React 19.3.1** (Latest) en modo **Pages Router**.
 - Next.js 16.4.x está en **Active LTS**: recibe nuevas funcionalidades, correcciones y parches de seguridad. La línea 16.3.x sigue incluida en ella y ya incorporaba el parche de la vulnerabilidad crítica `GHSA-vcvr-r3jv-pc5j` (RCE en `next/og` ImageResponse); 16.4.x son parches posteriores sobre esa base.
 - React 19.3.1 es la versión `Latest` estable (parche del protocolo de transporte de React Server Components, no usado por este proyecto): recibe nuevas funcionalidades y parches de seguridad.
-- Node.js 22.x cumple el requisito mínimo de Next.js 16 (Node.js 20.9+).
+- Node.js 24.23.0 cumple el requisito mínimo de Next.js 16 (Node.js 20.9+).
 - **Fuentes oficiales**: [Next.js Support Policy](https://nextjs.org/support-policy) · [React versioning policy](https://react.dev/community/versioning-policy)
 
 ## 🚀 Descripción
@@ -93,7 +93,7 @@ Aplicación web frontend desarrollada en React con Next.js para un sistema de ge
 
 ### Prerequisitos
 
-- Node.js 22.x o superior
+- Node.js 24.23.0 (LTS Krypton)
 - pnpm 10.x o superior
 
 ### Instalar pnpm
@@ -337,14 +337,14 @@ pnpm build
 
 ### GitHub Actions
 
-El proyecto incluye los siguientes workflows configurados en `.github/workflows/`. Todos usan **Node.js 22.x** (vía `actions/setup-node@v7`) y `pnpm` 10.x, y fijan las actions a commits SHA completos para builds inmutables.
+El proyecto incluye los siguientes workflows configurados en `.github/workflows/`. Todos usan **Node.js 24.23.0** (vía `actions/setup-node@v7`) y `pnpm` 10.x, y fijan las actions a commits SHA completos para builds inmutables.
 
 #### Pipeline (node.js.yml)
 
 Se ejecuta en push a `main` y pull requests a `main`:
 
 1. **Checkout** - Descarga el código
-2. **Setup Node.js** - Configura Node.js 22.x
+2. **Setup Node.js** - Configura Node.js 24.23.0
 3. **Install pnpm** - Instala pnpm 10.x
 4. **Cache** - Cachea el store de pnpm para builds más rápidos
 5. **Install** - Instala dependencias con `--frozen-lockfile`
@@ -421,5 +421,5 @@ Este proyecto es parte del TFG de UNIR - Frameworks frontend JavaScript: Anális
 ---
 
 **Versión**: 0.3.2  
-**Node.js**: 22.x  
+**Node.js**: 24.23.0  
 **Package Manager**: pnpm 10.17.1
