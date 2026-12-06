@@ -86,7 +86,7 @@ Aplicación web frontend desarrollada en React con Next.js para un sistema de ge
 - **State Management**: Zustand 5.0.16
 - **Forms**: React Hook Form 7.91.0 + Yup 1.7.1
 - **HTTP Client**: Axios 1.21.0
-- **UI/Alerts**: SweetAlert2 11.26.25
+- **UI/Alerts**: SweetAlert2 11.26.26
 - **Testing**: Jest + Testing Library, Cypress
 
 ## 📦 Instalación
