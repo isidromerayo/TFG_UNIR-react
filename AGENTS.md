@@ -75,6 +75,7 @@ docs/plans/     # execution records: YYYY-MM-DD-brief-description.md
 - `router.push(...)` is typed `Promise<boolean>` — it is also a floating promise; use `void push(...)`
   if an analyzer flags it. `.then()` chains must end in `.catch()` (see `pages/mis-cursos.tsx`).
 - User-facing errors go through SweetAlert2 in every frontend (team convention).
+- `sweetalert2` is aligned across the three frontend applications (vue3, react, angular) with caret range (`^`) in all three `package.json` files — bump it in all three repos in the same iteration, do not update it unilaterally in this repo.
 - `services/session.ts` guards `localStorage` with `isBrowser()`; never touch `localStorage` directly
   from components (breaks SSR/jsdom).
 - `pages/registro.tsx` uses react-hook-form + yup; the other forms are controlled `useState`. Do not
