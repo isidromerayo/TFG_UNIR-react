@@ -61,7 +61,11 @@ export default function CursoPage() {
   };
 
   if (loading) {
-    return <div>...Data Loading.....</div>;
+    return (
+      <div className="container pagina-datos">
+        <div className="sin-resultados" role="status">Cargando…</div>
+      </div>
+    );
   }
 
   if (error) {

@@ -30,7 +30,10 @@ describe('Categorias Page', () => {
     it('renders loading state initially', () => {
         mockedApiGet.mockReturnValue(new Promise<never>(() => undefined));
         render(<Categorias />);
-        expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+        const status = screen.getByRole('status');
+        expect(status).toHaveTextContent('Cargando…');
+        // F2.7/F2.13: el layout no desaparece durante la carga
+        expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
 
     it('renders categories after fetch', async () => {

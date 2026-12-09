@@ -24,8 +24,20 @@ const Carrito: NextPage = () => {
         setLoading(false)
        }, [cart])
 
-       const deleteCursoCarrito = (product: CartItem):void => {
-            removeFromCart(product)
+       // F2.12 (M8): la baja se confirma antes de mutar el store.
+       const deleteCursoCarrito = (product: CartItem): Promise<unknown> => {
+            return Swal.fire({
+                title: `¿Quitar "${product.titulo}" del carrito?`,
+                showCancelButton: true,
+                confirmButtonText: 'Quitar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    removeFromCart(product)
+                }
+            }).catch((error) => {
+                logger.error('Error al quitar del carrito:', error)
+            });
        }
 
        const realizarCompra = ():void =>{
@@ -52,10 +64,11 @@ const Carrito: NextPage = () => {
 
        }
 
-       return loading ? (
-        <div>...Data Loading.....</div>
-      ) : (
+       return (
             <div className="pagina-datos container">
+                {loading && (
+                    <div className="sin-resultados" role="status">Cargando…</div>
+                )}
                 <h1>Carrito</h1>
                 <section className="detalle-curso">
                 {cartState.length === 0 ?
@@ -66,7 +79,7 @@ const Carrito: NextPage = () => {
             <h2>Cursos a comprar</h2>
             <ul>
             {cartState.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {product.precio} 
-            <button type="button" className="btn btn-warning borrar-curso-carrito" onClick={ () => deleteCursoCarrito(product)}>borrar</button></li>))}
+            <button type="button" className="btn btn-warning borrar-curso-carrito" aria-label={`Quitar del carrito ${product.titulo}`} onClick={ () => void deleteCursoCarrito(product)}>borrar</button></li>))}
             </ul>
         <div className="total-carrito">Total: <span className="destacar-info">{ totalCompra }</span></div>
         <div className="boton-comprar">

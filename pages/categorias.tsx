@@ -11,47 +11,58 @@ const Categorias: NextPage = () => {
 
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<boolean>(false);
+
+  const fetchData = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const response = await api.get<Partial<CategoriaEmbedded>>(`${API_URL}/categorias?sort=nombre`);
+      const categoriasEncontradas = response.data._embedded?.categorias;
+      setCategorias(Array.isArray(categoriasEncontradas) ? categoriasEncontradas : []);
+    } catch (error_) {
+      const apiError = error_ as ApiError;
+      logger.error('Error al cargar las categorías:', {
+        message: apiError.message,
+        status: apiError.response?.status
+      });
+      setCategorias([]);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await api.get<Partial<CategoriaEmbedded>>(`${API_URL}/categorias?sort=nombre`);
-        const categoriasEncontradas = response.data._embedded?.categorias;
-        setCategorias(Array.isArray(categoriasEncontradas) ? categoriasEncontradas : []);
-      } catch (error) {
-        const apiError = error as ApiError;
-        logger.error('Error al cargar las categorías:', {
-          message: apiError.message,
-          status: apiError.response?.status
-        });
-        setCategorias([]);
-      } finally {
-        setLoading(false);
-      }
-    }
     void fetchData()
   }, [])
 
-  return loading ? (
-    <div>...Data Loading.....</div>
-  ) : (
+  return (
     <div className="container pagina-datos">
       <h1>Categorias de nuestros cursos</h1>
-      
-      {
+
+      {loading ? (
+        <div className="sin-resultados" role="status">Cargando…</div>
+      ) : error ? (
+        <div className="sin-resultados">No se han podido cargar las categorías.{' '}
+          <button type="button" className="btn btn-link p-0" onClick={() => void fetchData()}>Reintentar</button>
+        </div>
+      ) : categorias.length === 0 ? (
+        <div className="sin-resultados">Sin categorías por ahora.</div>
+      ) : (
         categorias.map((categoria) => (
-      <section className="listado-categorias" key={categoria.id}>
-        <div>
-          <h2>{categoria.nombre}</h2>
-        </div>
-        <div>
-          {categoria.descripcion}
-          <Link href={`/categoria/${categoria.id}`}><span>ver cursos</span><i
-            className="bi bi-arrow-right"></i></Link>
-        </div>
-      </section>
- ))
-}
+          <section className="listado-categorias" key={categoria.id}>
+            <div>
+              <h2>{categoria.nombre}</h2>
+            </div>
+            <div>
+              {categoria.descripcion}
+              <Link href={`/categoria/${categoria.id}`}><span>ver cursos</span><i
+                className="bi bi-arrow-right" aria-hidden="true"></i></Link>
+            </div>
+          </section>
+        ))
+      )}
     </div>
 
   )

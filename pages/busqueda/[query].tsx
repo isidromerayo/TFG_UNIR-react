@@ -31,12 +31,13 @@ function Busqueda({ query_string }: { query_string: string; }) {
         void fetchData(query_string);
     }, [query_string]);
 
-    return loading ? (
-        <div>...Data Loading.....</div>
-    ) : (
+    return (
         <div className="container pagina-datos">
+            {loading ? (
+                <div className="sin-resultados" role="status">Cargando…</div>
+            ) : null}
             <h1>Búsqueda de nuestros cursos: <span className="destacar-palabra">{query_string}</span></h1>
-            {!cursos || cursos.length === 0 ? (<div className="sin-resultados">
+            {!loading && (!cursos || cursos.length === 0) ? (<div className="sin-resultados">
                 No hay resultados para el texto indicado, revise o refine la palabra de búsqueda...
                 <p>
                     <Link href="/">volver al inicio</Link>
@@ -50,7 +51,7 @@ function Busqueda({ query_string }: { query_string: string; }) {
                             <h2>{curso.titulo}</h2>
                         </div>
                         <div>
-                            {curso.descripcion} <Link href={`/curso/${curso.id}`}><span>detalle del curso</span><i className="bi bi-arrow-right"></i>
+                            {curso.descripcion} <Link href={`/curso/${curso.id}`}><span>detalle del curso</span><i className="bi bi-arrow-right" aria-hidden="true"></i>
                             </Link>
                         </div>
                     </section>

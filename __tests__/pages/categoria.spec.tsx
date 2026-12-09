@@ -110,7 +110,7 @@ describe('Categoria Page (componente)', () => {
 
     render(<CategoriaPage data={categoria} />);
 
-    expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
   });
 
   it('renderiza los cursos de la categoría', async () => {

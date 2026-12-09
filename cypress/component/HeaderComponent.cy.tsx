@@ -137,7 +137,7 @@ describe('HeaderComponent', () => {
       // Check that private area dropdown exists
       cy.get('a[href="/mis-datos"]').should('exist')
       cy.get('a[href="/mis-cursos"]').should('exist')
-      cy.contains('desconectar').should('exist')
+      cy.get('button.logout-enlace').should('exist')
     })
   })
 
@@ -188,9 +188,30 @@ describe('HeaderComponent', () => {
     })
 
     it('should have mobile navigation toggles', () => {
-      // Check mobile navigation elements exist
-      cy.get('.mobile-nav-toggle.mobile-nav-show').should('exist')
-      cy.get('.mobile-nav-toggle.mobile-nav-hide').should('exist')
+      // F2.1: el toggle es un botón accesible (las clases del vendido se conservan)
+      cy.get('button.mobile-nav-toggle.mobile-nav-show').should('exist')
+      cy.get('button.mobile-nav-toggle.mobile-nav-hide').should('exist')
+    })
+
+    it('toggle accesible: botón enfocable por teclado que alterna aria-expanded (F2.1)', () => {
+      const show = 'button.mobile-nav-toggle.mobile-nav-show'
+      const hide = 'button.mobile-nav-toggle.mobile-nav-hide'
+
+      // <button> nativo ⇒ alcanzable con Tab y activable con Enter/espacio
+      cy.get(show).focus().then(($btn) => {
+        expect($btn[0]).to.equal(document.activeElement)
+      })
+      cy.get(show).should('have.attr', 'aria-expanded', 'false')
+      cy.get(show).should('have.attr', 'aria-controls', 'navbar')
+
+      cy.get(show).click()
+      cy.get(show).should('have.attr', 'aria-expanded', 'true')
+      cy.get('body').should('have.class', 'mobile-nav-active')
+
+      // al abrir, el botón visible es el de cerrar (el "show" pasa a d-none)
+      cy.get(hide).click()
+      cy.get(show).should('have.attr', 'aria-expanded', 'false')
+      cy.get('body').should('not.have.class', 'mobile-nav-active')
     })
   })
 
@@ -211,7 +232,15 @@ describe('HeaderComponent', () => {
     })
 
     it('should have proper link titles', () => {
-      cy.get('a[href="/carrito"]').should('have.attr', 'title', 'carrito de la compra')
+      // F2.3: title corregido y nombre accesible fuera del icono
+      cy.get('a[href="/carrito"]').should('have.attr', 'title', 'Carrito de la compra')
+      cy.get('a[href="/carrito"]').should('contain.text', 'Carrito')
+      cy.get('a[href="/carrito"] i.bi-cart4').should('have.attr', 'aria-hidden', 'true')
+    })
+
+    it('el logo del header no es un h1 (F2.2)', () => {
+      cy.get('header#header h1').should('not.exist')
+      cy.get('header#header .logo .logo-text').should('have.text', 'TFG - FFJ: AEP')
     })
 
     it('should have proper semantic structure', () => {
@@ -236,11 +265,8 @@ describe('HeaderComponent', () => {
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
 
-      // Should have logout link
-      cy.contains('desconectar').should('be.visible')
-      
-      // Should be clickable
-      cy.contains('desconectar').should('not.be.disabled')
+      // F2.9: logout es un botón accesible
+      cy.get('button.logout-enlace').should('be.visible').and('not.be.disabled')
     })
   })
 })

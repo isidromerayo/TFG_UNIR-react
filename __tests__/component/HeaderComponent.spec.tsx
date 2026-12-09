@@ -158,7 +158,7 @@ describe("HeaderComponent", () => {
     });
 
     expect(screen.queryByText(/Privado/i)).not.toBeInTheDocument();
-    expect(screen.queryByText("desconectar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Desconectar/i })).not.toBeInTheDocument();
   });
 
   it("debe ejecutar logout y navegar a / al clicar desconectar", async () => {
@@ -174,18 +174,100 @@ describe("HeaderComponent", () => {
       expect(screen.getByText(/Privado/i)).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("desconectar"));
+    const Swal = (await import("sweetalert2")).default as any;
+    Swal.fire.mockImplementation((opts: any) =>
+      Promise.resolve(
+        typeof opts === "object" && opts.showCancelButton ? { isConfirmed: true } : undefined
+      )
+    );
 
-    // Verificar que las funciones de logout se llamen
-    expect(services.removeToken).toHaveBeenCalledTimes(1);
-    expect(services.removeUser).toHaveBeenCalledTimes(1);
+    // F2.9 (M7): logout es un <button>, no un enlace
+    fireEvent.click(screen.getByRole("button", { name: /Desconectar/i }));
 
-    // Verificar que se muestra la alerta de SweetAlert
-    const Swal = (await import("sweetalert2")).default;
+    // F2.9: la confirmación precede a la limpieza de sesión
+    await waitFor(() => {
+      expect(Swal.fire).toHaveBeenCalledWith(
+        expect.objectContaining({ showCancelButton: true })
+      );
+    });
+    await waitFor(() => {
+      expect(services.removeToken).toHaveBeenCalledTimes(1);
+      expect(services.removeUser).toHaveBeenCalledTimes(1);
+    });
     expect(Swal.fire).toHaveBeenCalledWith("Acceso", "Cierre de sesion correcta");
 
     // Y que la navegación la hace el router (SPA)
     expect(mockPush).toHaveBeenCalledWith("/");
+  });
+
+  it("cancelar la confirmación no cierra la sesión (F2.9)", async () => {
+    const api = (await import("../../utils/api")).default as any;
+    api.get.mockResolvedValue({ data: { _embedded: { categorias: [] } } });
+    const services = (await import("../../services")) as any;
+    services.getToken.mockReturnValue("token");
+    const Swal = (await import("sweetalert2")).default as any;
+    Swal.fire.mockResolvedValue({ isConfirmed: false });
+
+    render(<HeaderComponent />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Desconectar/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Desconectar/i }));
+
+    await waitFor(() => expect(Swal.fire).toHaveBeenCalled());
+    expect(services.removeToken).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("la hamburguesa es un botón que alterna aria-expanded (F2.1)", async () => {
+    const api = (await import("../../utils/api")).default as any;
+    api.get.mockResolvedValue({ data: { _embedded: { categorias: [] } } });
+    const services = (await import("../../services")) as any;
+    services.getToken.mockReturnValue(null);
+
+    render(<HeaderComponent />);
+
+    const toggle = screen.getByRole("button", { name: "Abrir menú" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-controls")).toBe("navbar");
+    expect(document.body.classList.contains("mobile-nav-active")).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(document.body.classList.contains("mobile-nav-active")).toBe(true);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.body.classList.contains("mobile-nav-active")).toBe(false);
+  });
+
+  it("el enlace del carrito tiene nombre accesible Carrito (F2.3)", async () => {
+    const api = (await import("../../utils/api")).default as any;
+    api.get.mockResolvedValue({ data: { _embedded: { categorias: [] } } });
+    const services = (await import("../../services")) as any;
+    services.getToken.mockReturnValue(null);
+
+    const { container } = render(<HeaderComponent />);
+
+    const enlace = container.querySelector("[data-cy='carrito-link']") as HTMLElement;
+    expect(enlace).toBeTruthy();
+    expect(enlace.textContent).toContain("Carrito");
+    const icono = enlace.querySelector("i.bi-cart4") as HTMLElement;
+    expect(icono.getAttribute("aria-hidden")).toBe("true");
+    expect(icono.textContent).toBe("");
+    expect(container.innerHTML).not.toContain("carito");
+  });
+
+  it("el logo del header no es un h1 (F2.2)", async () => {
+    const api = (await import("../../utils/api")).default as any;
+    api.get.mockResolvedValue({ data: { _embedded: { categorias: [] } } });
+    const services = (await import("../../services")) as any;
+    services.getToken.mockReturnValue(null);
+
+    const { container } = render(<HeaderComponent />);
+
+    expect(container.querySelector("header h1")).toBeNull();
+    expect(container.querySelector(".logo .logo-text")?.textContent).toBe("TFG - FFJ: AEP");
   });
 
   it("debe hacer warn y dejar categorías vacías si la respuesta no trae un array", async () => {

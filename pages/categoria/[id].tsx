@@ -46,11 +46,12 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
     )
   }
 
-  return loading ? (
-    <div>...Data Loading.....</div>
-  ) : (
+  return (
 
     <div className="container pagina-datos">
+      {loading && (
+        <div className="sin-resultados" role="status">Cargando…</div>
+      )}
       <h1>Categoria <span className="destacar-palabra"> {data.nombre}</span>, sus cursos...</h1>
       <div>
         {cursos.length === 0 ? (<div className="sin-resultados">
@@ -67,7 +68,7 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
             </div>
             <div>
               <Link href={`/curso/${curso.id}`}><span>detalle del curso</span><i
-                className="bi bi-arrow-right"></i></Link>
+                className="bi bi-arrow-right" aria-hidden="true"></i></Link>
             </div>
           </section>
         ))}

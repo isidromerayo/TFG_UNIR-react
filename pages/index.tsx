@@ -14,36 +14,40 @@ const Home: NextPage = () => {
   const [valoraciones, setValoraciones] = useState<Valoracion[]>([]);
   const [actualizados, setActualizados] = useState<Curso[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<boolean>(false);
 
+  const url_cursos = `${API_URL}/cursos/search/selectMorePoints`;
+  const url_valoraciones = `${API_URL}/valoraciones/search/selectLastOpinions`;
+  const url_actualizaciones = `${API_URL}/cursos/search/selectLastUpdates`;
+
+  const cargarPortada = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const [result_cursos, result_valoraciones, result_actualizaciones] = await Promise.all([
+        api.get(url_cursos),
+        api.get(url_valoraciones),
+        api.get(url_actualizaciones)
+      ]);
+
+      setValorados(result_cursos.data._embedded?.cursos || []);
+      setValoraciones(result_valoraciones.data._embedded?.valoraciones || []);
+      setActualizados(result_actualizaciones.data._embedded?.cursos || []);
+    } catch (error_) {
+      logger.error('Error fetching data:', error_);
+      // El fallo ya no se traga dejando la portada en blanco (F2.13):
+      // se señala con un estado de error que ofrece reintentar.
+      setValorados([]);
+      setValoraciones([]);
+      setActualizados([]);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const url_cursos = `${API_URL}/cursos/search/selectMorePoints`;
-    const url_valoraciones = `${API_URL}/valoraciones/search/selectLastOpinions`;
-    const url_actualizaciones = `${API_URL}/cursos/search/selectLastUpdates`;
-
-    const fetchData = async () => {
-      try {
-        const [result_cursos, result_valoraciones, result_actualizaciones] = await Promise.all([
-          api.get(url_cursos),
-          api.get(url_valoraciones),
-          api.get(url_actualizaciones)
-        ]);
-
-        setValorados(result_cursos.data._embedded?.cursos || []);
-        setValoraciones(result_valoraciones.data._embedded?.valoraciones || []);
-        setActualizados(result_actualizaciones.data._embedded?.cursos || []);
-      } catch (error) {
-        logger.error('Error fetching data:', error);
-        // Set empty arrays as fallback
-        setValorados([]);
-        setValoraciones([]);
-        setActualizados([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    void fetchData();
+    void cargarPortada();
   }, [])
   
     const data: HomePageData = {
@@ -52,15 +56,25 @@ const Home: NextPage = () => {
       cursos_actualizados: actualizados
     };
 
-  return loading ? (
-    <div>...Data Loading.....</div>
-  ) : (
-    <>
-      <SliderComponent/>
+    return (
+      <>
+        <SliderComponent/>
 
-      <HomeComponent data={data}></HomeComponent>
-      </>
-  )
+        {loading ? (
+          <div className="container pagina-datos">
+            <div className="sin-resultados" role="status">Cargando…</div>
+          </div>
+        ) : error ? (
+          <div className="container pagina-datos">
+            <div className="sin-resultados">No se han podido cargar los datos de la portada.{' '}
+              <button type="button" className="btn btn-link p-0" onClick={() => void cargarPortada()}>Reintentar</button>
+            </div>
+          </div>
+        ) : (
+          <HomeComponent data={data}></HomeComponent>
+        )}
+        </>
+    )
 }
 
 export default Home

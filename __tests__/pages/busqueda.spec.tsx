@@ -67,7 +67,7 @@ describe('Busqueda Page (componente)', () => {
 
     render(<Busqueda query_string="react" />);
 
-    expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
   });
 
   it('renderiza los cursos cuando la búsqueda tiene resultados', async () => {

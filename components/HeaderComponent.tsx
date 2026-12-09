@@ -19,9 +19,27 @@ export default function HeaderComponent() {
     // D5: nada de localStorage durante el render (hydration mismatch SSR/cliente).
     // El estado de sesión se sincroniza tras montar y en cada cambio de ruta.
     const [isLogin, setIsLogin] = useState<boolean>(false);
+    // F2.1 (design D2): el estado del menú móvil vive en el componente.
+    const [navAbierto, setNavAbierto] = useState<boolean>(false);
 
     useEffect(() => {
         setIsLogin(!!getToken());
+    }, [asPath]);
+
+    // En SPA el vendor (assets/js/main.js) puede no llegar a bindar sobre el
+    // botón (se binda en DOMContentLoaded, antes del montaje) o bindarse antes;
+    // stopImmediatePropagation garantiza un único dueño del toggle.
+    function toggleNav(event: React.MouseEvent<HTMLButtonElement>) {
+        event.preventDefault();
+        event.stopPropagation();
+        const activo = document.body.classList.toggle('mobile-nav-active');
+        setNavAbierto(activo);
+    }
+
+    // Al cambiar de ruta, el panel móvil debe quedar cerrado.
+    useEffect(() => {
+        document.body.classList.remove('mobile-nav-active');
+        setNavAbierto(false);
     }, [asPath]);
 
     useEffect(() => {
@@ -74,12 +92,25 @@ export default function HeaderComponent() {
         };
     }, [])
 
+    // F2.9 (M7): cerrar sesión requiere confirmación explícita.
     function logout() {
-        removeToken()
-        removeUser()
-        setIsLogin(false)
-        Swal.fire('Acceso', 'Cierre de sesion correcta');
-        void push('/')
+        Swal.fire({
+            title: '¿Cerrar sesión?',
+            showCancelButton: true,
+            confirmButtonText: 'Cerrar sesión',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (!result.isConfirmed) {
+                return;
+            }
+            removeToken()
+            removeUser()
+            setIsLogin(false)
+            Swal.fire('Acceso', 'Cierre de sesion correcta');
+            void push('/')
+        }).catch((error) => {
+            logger.error('Error al cerrar sesión:', error)
+        });
     }
 
     return (
@@ -89,15 +120,26 @@ export default function HeaderComponent() {
                     <Link href="/" className="logo d-flex align-items-center fix-home-menu">
                         <Image src="/react.svg" alt="Logo React" className="unir-logo" width={40} height={40} />
                         <Image src="/assets/img/Unir_2021_logo.svg" alt="Logo UNIR" className="unir-logo" width={100} height={40} />
-                        <h1>TFG - FFJ: AEP</h1>
+                        {/* F2.2: el logo no compite con el encabezado principal de la página */}
+                        <span className="logo-text">TFG - FFJ: AEP</span>
                     </Link>
 
-                    <i className="mobile-nav-toggle mobile-nav-show bi bi-list"></i>
-                    <i className="mobile-nav-toggle mobile-nav-hide d-none bi bi-x"></i>
-                    <nav id="navbar" className="navbar">
+                    {/* F2.1: toggle accesible con aria-expanded; las clases del
+                        vendido se conservan (posicionamiento y visibilidad) */}
+                    <button type="button" className={`mobile-nav-toggle mobile-nav-show${navAbierto ? ' d-none' : ''}`}
+                        data-cy="mobile-nav-toggle" aria-controls="navbar" aria-expanded={navAbierto}
+                        aria-label={navAbierto ? 'Cerrar menú' : 'Abrir menú'} onClick={toggleNav}>
+                        <i className="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" className={`mobile-nav-toggle mobile-nav-hide${navAbierto ? '' : ' d-none'}`}
+                        data-cy="mobile-nav-close" aria-controls="navbar" aria-expanded={navAbierto}
+                        aria-label="Cerrar menú" onClick={toggleNav}>
+                        <i className="bi bi-x" aria-hidden="true"></i>
+                    </button>
+                    <nav id="navbar" className="navbar" aria-label="Navegación principal">
                         <ul>
                             <li><Link href="/" className="active">Home</Link></li>
-                            <li className="dropdown"><Link href="/categorias"><span>Categorias</span><i className="bi bi-chevron-down dropdown-indicator"></i></Link>
+                            <li className="dropdown"><Link href="/categorias"><span>Categorias</span><i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
                                 <ul>
                                     {loading ? (
                                         <li><span role="status">Cargando…</span></li>
@@ -108,19 +150,18 @@ export default function HeaderComponent() {
                                 </ul>
 
                             </li>
-                            <li><Link href="/carrito" title="carrito de la compra"><i className="bi bi-cart4" title="carito de la compra" aria-hidden="true"> carrito</i></Link></li>
+                            {/* F2.3: texto accesible fuera del icono; sin title con errata */}
+                            <li><Link href="/carrito" data-cy="carrito-link" title="Carrito de la compra"><span>Carrito</span><i className="bi bi-cart4" aria-hidden="true"></i></Link></li>
                             {isLogin && (
                                 <li className="dropdown">
                                     <Link href="/mis-datos" active-class="active">
-                                        <span><i className="bi bi-file-person iconos-menu"> Privado</i></span>
-                                        <i className="bi bi-chevron-down dropdown-indicator"></i></Link>
+                                        <span><i className="bi bi-file-person iconos-menu" aria-hidden="true"></i> Privado</span>
+                                        <i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
                                     <ul>
                                         <li><Link href="/mis-datos">Mis datos</Link></li>
                                         <li><Link href="/mis-cursos">Mis cursos</Link></li>
-                                        <li><Link href="#" onClick={(e) => {
-                                            e.preventDefault();
-                                            logout();
-                                        }}>desconectar</Link></li>
+                                        {/* F2.9 (M7): logout como botón con confirmación */}
+                                        <li><button type="button" className="logout-enlace" data-cy="logout" onClick={logout}>Desconectar</button></li>
                                     </ul>
                                 </li>
                             )}

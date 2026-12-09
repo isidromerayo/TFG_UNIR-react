@@ -61,7 +61,7 @@ describe('Curso Page', () => {
             (global.fetch as jest.Mock).mockReturnValueOnce(new Promise(() => undefined));
 
             render(<CursoPage />);
-            expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+            expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
         });
 
         it('debe mostrar "Curso no encontrado" con enlace de retorno cuando el backend responde 404', async () => {

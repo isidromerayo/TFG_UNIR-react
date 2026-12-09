@@ -98,7 +98,7 @@ describe('Carrito Page', () => {
     expect(mockPush).toHaveBeenCalledWith('/acceso');
   });
 
-  it('debe permitir eliminar un producto del carrito', () => {
+  it('no elimina el producto hasta confirmar la baja (F2.12)', async () => {
     const mockProduct = {
       id: 1,
       titulo: 'Curso Test',
@@ -106,13 +106,37 @@ describe('Carrito Page', () => {
       quantity: 1
     };
     useCartStore.getState().addToCart(mockProduct);
+    (Swal.fire as jest.Mock).mockResolvedValue({ isConfirmed: true });
 
     const { getByRole } = render(<Carrito />);
-    const borrarButton = getByRole('button', { name: /borrar/i });
+    const borrarButton = getByRole('button', { name: /Quitar del carrito Curso Test/i });
 
     fireEvent.click(borrarButton);
+    // pendiente de confirmación: el store aún no muta
+    expect(useCartStore.getState().cart).toHaveLength(1);
 
-    expect(useCartStore.getState().cart).toHaveLength(0);
+    await waitFor(() => {
+      expect(useCartStore.getState().cart).toHaveLength(0);
+    });
+  });
+
+  it('cancelar la baja deja el producto en el carrito (F2.12)', async () => {
+    const mockProduct = {
+      id: 2,
+      titulo: 'Curso Cancel',
+      precio: 50,
+      quantity: 1
+    };
+    useCartStore.getState().addToCart(mockProduct);
+    (Swal.fire as jest.Mock).mockResolvedValue({ isConfirmed: false });
+
+    const { getByRole } = render(<Carrito />);
+    fireEvent.click(getByRole('button', { name: /Quitar del carrito Curso Cancel/i }));
+
+    await waitFor(() => {
+      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ showCancelButton: true }));
+    });
+    expect(useCartStore.getState().cart).toHaveLength(1);
   });
 
   it('debe mostrar el botón de comprar cuando hay productos', () => {
