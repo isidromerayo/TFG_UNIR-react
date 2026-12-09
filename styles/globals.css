@@ -292,3 +292,14 @@ button:focus-visible {
   content: "! ";
   font-weight: 700;
 }
+
+/* F2.2 El vendido colorea el titulo del logo con .header .logo h1
+   (styles/main.css:302); al pasar a <span> se hereda su estilo para
+   no perder contraste sobre el header. */
+.header .logo .logo-text {
+  font-size: 30px;
+  margin: 0;
+  font-weight: 700;
+  color: #0a0d13;
+  font-family: var(--font-primary);
+}

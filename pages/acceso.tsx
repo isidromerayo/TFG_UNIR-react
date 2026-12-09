@@ -54,11 +54,11 @@ const Acceso: NextPage = () => {
       <div className="col-lg-8">
         <form className="form-signin" onSubmit={submitForm}>
         <div>
-              <label htmlFor="inputEmail" className="sr-only">Email address</label>
+              <label htmlFor="inputEmail" className="visually-hidden">Email address</label>
               <input type="email" id="inputEmail" name="email" onChange={handleInput} value={formData.email} className="form-control" placeholder="Email address" required />
           </div>
           <div>
-              <label htmlFor="inputPassword" className="sr-only">Password</label>
+              <label htmlFor="inputPassword" className="visually-hidden">Password</label>
               <input type="password" id="inputPassword" name="password" onChange={handleInput} value={formData.password} className="form-control" placeholder="Password" required/>
           </div>
           <div>
