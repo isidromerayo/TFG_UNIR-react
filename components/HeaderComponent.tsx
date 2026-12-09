@@ -12,10 +12,17 @@ import { Categoria, ApiError } from '../types';
 import { logger } from '../utils/logger';
 
 export default function HeaderComponent() {
-    const { push } = useRouter();
+    const { push, asPath } = useRouter();
 
     const [data, setData] = useState<Categoria[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    // D5: nada de localStorage durante el render (hydration mismatch SSR/cliente).
+    // El estado de sesión se sincroniza tras montar y en cada cambio de ruta.
+    const [isLogin, setIsLogin] = useState<boolean>(false);
+
+    useEffect(() => {
+        setIsLogin(!!getToken());
+    }, [asPath]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -67,18 +74,15 @@ export default function HeaderComponent() {
         };
     }, [])
 
-    const isLogin = !!getToken();
-
     function logout() {
         removeToken()
         removeUser()
+        setIsLogin(false)
         Swal.fire('Acceso', 'Cierre de sesion correcta');
-        push('/')
+        void push('/')
     }
 
-    return loading ? (
-        <div>...Data Loading.....</div>
-    ) : (
+    return (
             <header id="header" className="header d-flex align-items-center fixed-top color-react-azulclaro">
                 <div className="container-fluid container-xl d-flex align-items-center justify-content-between">
 
@@ -95,7 +99,11 @@ export default function HeaderComponent() {
                             <li><Link href="/" className="active">Home</Link></li>
                             <li className="dropdown"><Link href="/categorias"><span>Categorias</span><i className="bi bi-chevron-down dropdown-indicator"></i></Link>
                                 <ul>
-                                    <MenuCategoriaComponent data={data} />
+                                    {loading ? (
+                                        <li><span role="status">Cargando…</span></li>
+                                    ) : (
+                                        <MenuCategoriaComponent data={data} />
+                                    )}
                                     <li><Link href="/categorias">...</Link></li>
                                 </ul>
 

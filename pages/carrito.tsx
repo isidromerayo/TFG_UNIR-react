@@ -38,7 +38,7 @@ const Carrito: NextPage = () => {
                 if (result.isConfirmed) {
                   logger.debug("inicio de transacción de compra")
                   removeAllFromCart();
-                  router.push("/mis-cursos");
+                  void router.push("/mis-cursos");
                   Swal.fire('Compra','Procesada la compra correctamente');
                 }
               }).catch((error) => {
@@ -47,7 +47,7 @@ const Carrito: NextPage = () => {
           }
           else {
             Swal.fire({ title: 'Debe tener iniciada sesión para comprar' })
-            router.push("/acceso");
+            void router.push("/acceso");
           }
 
        }

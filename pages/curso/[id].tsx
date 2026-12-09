@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { API_URL } from '../../utils';
 import type { Curso } from '../../types';
 import { CartItem } from '../../types';
@@ -12,6 +13,9 @@ export default function CursoPage() {
   const { id } = router.query;
   const [data, setData] = useState<Curso | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  // Fallo de red/5xx distinguible del 404 (F1.12): sin esto, cualquier error
+  // de backend se mostraba como "Curso no encontrado".
+  const [error, setError] = useState<boolean>(false);
   const addToCart = useCartStore(state => state.addToCart);
 
   useEffect(() => {
@@ -23,9 +27,12 @@ export default function CursoPage() {
           if (res.ok) {
             const cursoData = await res.json();
             setData(cursoData);
+          } else if (res.status !== 404) {
+            setError(true);
           }
-        } catch (error) {
-          logger.error('Error fetching curso:', error);
+        } catch (error_) {
+          logger.error('Error fetching curso:', error_);
+          setError(true);
         } finally {
           setLoading(false);
         }
@@ -57,8 +64,22 @@ export default function CursoPage() {
     return <div>...Data Loading.....</div>;
   }
 
+  if (error) {
+    return (
+      <div className="container pagina-datos">
+        <p>No se pudo cargar el curso. Inténtelo de nuevo más tarde.</p>
+        <Link href="/">Volver al inicio</Link>
+      </div>
+    );
+  }
+
   if (!data) {
-    return <div>Curso no encontrado</div>;
+    return (
+      <div className="container pagina-datos">
+        <p>Curso no encontrado</p>
+        <Link href="/">Volver al inicio</Link>
+      </div>
+    );
   }
 
   return (

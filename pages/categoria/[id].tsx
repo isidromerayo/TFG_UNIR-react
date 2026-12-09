@@ -3,16 +3,21 @@ import { useRouter } from 'next/router'
 import { useState, useEffect } from 'react'
 import { API_URL } from '../../utils'
 import api from '../../utils/api'
+import { fetchFromServer } from '../../utils/serverFetch'
 import { Categoria as CategoriaType, Curso, NextPageContext, ApiError, CursoEmbedded } from '../../types'
 import { logger } from '../../utils/logger'
 
-function Categoria({ data }: { data: CategoriaType }) {
+function Categoria({ data, error = false }: { data?: CategoriaType | null, error?: boolean }) {
 
   const router = useRouter()
   const [cursos, setCursos] = useState<Curso[]>([])
   const [loading, setLoading] = useState<boolean>(true)
 
   useEffect(() => {
+    if (!data) {
+      setLoading(false)
+      return
+    }
     const fetchData = async (categoria_id: number) => {
       try {
         const response = await api.get<Partial<CursoEmbedded>>(`${API_URL}/categorias/${categoria_id}/cursos`)
@@ -30,7 +35,17 @@ function Categoria({ data }: { data: CategoriaType }) {
       }
     }
     void fetchData(data.id)
-  }, [data.id, router.isReady])
+  }, [data, router.isReady])
+
+  if (error || !data) {
+    return (
+      <div className="container pagina-datos">
+        <h1>Categoría no disponible</h1>
+        <p className="sin-resultados">No se ha podido cargar la categoría. <Link href="/categorias">Volver a categorías</Link></p>
+      </div>
+    )
+  }
+
   return loading ? (
     <div>...Data Loading.....</div>
   ) : (
@@ -68,8 +83,14 @@ export async function getServerSideProps({ query }: NextPageContext) {
   if (!query.id || Number.isNaN(categoria_id)) {
     return { notFound: true };
   }
-  const res = await fetch(`${API_URL}/categorias/${categoria_id}`)
-  const data = await res.json()
+  const { data, notFound, error } = await fetchFromServer<CategoriaType>(`${API_URL}/categorias/${categoria_id}`)
+  if (notFound) {
+    return { notFound: true };
+  }
+  // Fallo de red/5xx: props de error distinguibles del 404 (D4).
+  if (error || !data) {
+    return { props: { data: null, error: true } };
+  }
 
   // Pass data to the page via props
   return { props: { data } }

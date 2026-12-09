@@ -37,7 +37,7 @@ const Acceso: NextPage = () => {
       setToken(response.data.token);
       setUser(JSON.stringify(response.data));
       Swal.fire('Acceso', 'Logeado correctamente');
-      push('/mis-cursos')
+      void push('/mis-cursos')
   }).catch((error: unknown) => {
       // El interceptor de sesión ignora el POST /auth: aquí se muestra el
       // mensaje específico según el estado (401 credenciales, 403 permisos,

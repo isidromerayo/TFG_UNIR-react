@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom";
+import { renderToString } from "react-dom/server";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import HeaderComponent from "../../components/HeaderComponent";
 import { getToken } from "../../services";
@@ -91,18 +92,41 @@ describe("HeaderComponent", () => {
 
     render(<HeaderComponent />);
 
-    expect(screen.getByText("...Data Loading.....")).toBeInTheDocument();
+    // F1.10: el header se renderiza siempre; solo el menú dinámico está cargando
+    expect(screen.getByText(/Home/i)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando…");
 
     await waitFor(() => {
-      expect(screen.getByText(/Home/i)).toBeInTheDocument();
+      expect(screen.getByText("Programación")).toBeInTheDocument();
     });
 
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByAltText("Logo React")).toBeInTheDocument();
     expect(screen.getByAltText("Logo UNIR")).toBeInTheDocument();
     expect(screen.getByText(/TFG - FFJ: AEP/i)).toBeInTheDocument();
 
-    expect(screen.getByText("Programación")).toBeInTheDocument();
     expect(screen.getByText("Diseño")).toBeInTheDocument();
+  });
+
+  it("no lee la sesión durante el render: SSR y primer render coinciden (F1.8)", async () => {
+    const services = (await import("../../services")) as any;
+    services.getToken.mockReturnValue("token");
+
+    const api = (await import("../../utils/api")).default as any;
+    api.get.mockReturnValue(new Promise<never>(() => undefined));
+
+    // Markup del servidor: menú público aunque exista token en localStorage
+    // (getToken solo se consume en un efecto, nunca en el render).
+    const ssr = renderToString(<HeaderComponent />);
+    expect(ssr).toContain("Registro");
+    expect(ssr).not.toContain("Privado");
+
+    // Cliente: tras montar, el menú privado aparece (fin del hydration mismatch).
+    render(<HeaderComponent />);
+    await waitFor(() => {
+      expect(screen.getByText(/Privado/i)).toBeInTheDocument();
+    });
   });
 
   it("debe mostrar Registro/Acceso cuando getToken devuelve null", async () => {
@@ -160,9 +184,8 @@ describe("HeaderComponent", () => {
     const Swal = (await import("sweetalert2")).default;
     expect(Swal.fire).toHaveBeenCalledWith("Acceso", "Cierre de sesion correcta");
 
-    // Simular manualmente la navegación que debería ocurrir después del logout
-    // Nota: El preventDefault() en el enlace evita la navegación automática del router
-    // por lo que verificamos que las funciones de logout se llamen correctamente
+    // Y que la navegación la hace el router (SPA)
+    expect(mockPush).toHaveBeenCalledWith("/");
   });
 
   it("debe hacer warn y dejar categorías vacías si la respuesta no trae un array", async () => {

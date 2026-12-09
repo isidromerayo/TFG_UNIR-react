@@ -30,14 +30,15 @@ describe('HeaderComponent', () => {
 
       cy.mount(<HeaderComponent />)
       
-      // Should show loading message initially
-      cy.contains('...Data Loading.....').should('be.visible')
+      // F1.10: el header se renderiza siempre; solo el menú dinámico está cargando
+      cy.get('#navbar').should('exist')
+      cy.get('[role="status"]').should('contain.text', 'Cargando')
       
       // Wait for API call to complete
       cy.wait('@getCategorias')
       
       // Loading should disappear
-      cy.contains('...Data Loading.....').should('not.exist')
+      cy.get('[role="status"]').should('not.exist')
     })
   })
 
@@ -151,8 +152,9 @@ describe('HeaderComponent', () => {
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
 
-      // Component should still render main elements (it shows loading state on error)
-      cy.contains('...Data Loading.....').should('be.visible')
+      // F1.10: el header nunca desaparece; el estado de loading se resuelve
+      cy.get('#navbar').should('exist')
+      cy.get('[role="status"]').should('not.exist')
     })
 
     it('should handle empty categories response', () => {

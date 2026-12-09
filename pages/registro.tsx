@@ -52,7 +52,7 @@ const Registro: NextPage = () => {
         text: 'Se ha registrado su usuario correctamente, recibirá un correo para confirmar el alta',
         icon: 'success'
       });
-      router.push('/acceso');
+      void router.push('/acceso');
     } catch (error) {
       const apiError = error as ApiError;
       logger.error('Error en registro:', apiError);

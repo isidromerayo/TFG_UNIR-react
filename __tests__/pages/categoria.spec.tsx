@@ -63,11 +63,39 @@ describe('Categoria Page', () => {
   it('getServerSideProps debe retornar props para id válido', async () => {
     const mockData = { id: 1, nombre: 'Test Category' };
     (global.fetch as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
       json: () => Promise.resolve(mockData)
     });
 
     const result = await getServerSideProps({ query: { id: '1' } } as any);
     expect(result).toEqual({ props: { data: mockData } });
+  });
+
+  it('getServerSideProps debe retornar notFound ante 404 del backend (F1.9)', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce({
+      ok: false,
+      status: 404,
+      json: () => Promise.resolve({ message: 'no existe' })
+    });
+
+    const result = await getServerSideProps({ query: { id: '999' } } as any);
+    expect(result).toEqual({ notFound: true });
+  });
+
+  it('getServerSideProps debe retornar props de error ante 5xx o fallo de red (F1.9)', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+      json: () => Promise.resolve({})
+    });
+
+    const result500 = await getServerSideProps({ query: { id: '1' } } as any);
+    expect(result500).toEqual({ props: { data: null, error: true } });
+
+    (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('ECONNREFUSED'));
+    const resultRed = await getServerSideProps({ query: { id: '1' } } as any);
+    expect(resultRed).toEqual({ props: { data: null, error: true } });
   });
 });
 
@@ -122,5 +150,13 @@ describe('Categoria Page (componente)', () => {
       'Error al cargar los cursos de la categoría:',
       expect.objectContaining({ message: 'boom', status: 503 })
     );
+  });
+
+  it('con props de error renderiza el bloque de fallo con enlace de retorno (F1.9)', () => {
+    render(<CategoriaPage data={null} error={true} />);
+
+    expect(screen.getByText(/No se ha podido cargar la categoría/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver a categorías' })).toBeInTheDocument();
+    expect(screen.queryByText('...Data Loading.....')).not.toBeInTheDocument();
   });
 });
