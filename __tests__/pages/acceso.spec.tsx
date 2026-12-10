@@ -124,4 +124,13 @@ describe('Acceso Page', () => {
       expect(mockFire).toHaveBeenCalledWith('Problemas acceso', 'No tiene permiso para realizar esta operación', 'error');
     });
   });
-}); 
+
+  it('declara autocomplete y spellcheck en los campos (F3.1/F3.2)', () => {
+    render(<Acceso />);
+    const email = document.getElementById('inputEmail') as HTMLInputElement;
+    expect(email.getAttribute('autoComplete') || email.getAttribute('autocomplete')).toBe('email');
+    expect(email.getAttribute('spellcheck')).toBe('false');
+    const pass = document.getElementById('inputPassword') as HTMLInputElement;
+    expect(pass.getAttribute('autoComplete') || pass.getAttribute('autocomplete')).toBe('current-password');
+  });
+});

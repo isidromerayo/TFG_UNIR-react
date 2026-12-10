@@ -32,7 +32,7 @@ export default function SliderComponent() {
               className="form-search d-flex align-items-stretch mb-3"
               role="search"
             >
-              <input type="text" className="form-control" placeholder="nombre del curso" name="query" aria-label="buscador de cursos" />
+              <input type="text" className="form-control" placeholder="nombre del curso" name="query" autoComplete="off" aria-label="buscador de cursos" />
               <button type="submit" className="btn btn-primary">Search</button>
             </form>
 

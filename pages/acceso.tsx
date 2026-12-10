@@ -19,6 +19,9 @@ const Acceso: NextPage = () => {
   
   const { push } = useRouter();
 
+  // F3.3: bloqueo de doble-submit mientras la peticion esta en vuelo
+  const [enviando, setEnviando] = useState<boolean>(false);
+
   const handleInput = (e: FormInputEvent) => {
     const fieldName = e.target.name;
     const fieldValue = e.target.value;
@@ -32,13 +35,19 @@ const Acceso: NextPage = () => {
 
   const submitForm = (e: FormSubmitEvent) => {
     e.preventDefault();
+    if (enviando) {
+      return;
+    }
+    setEnviando(true);
 
     api.post(`${API_URL}/auth`, formData).then(response => {
+      setEnviando(false);
       setToken(response.data.token);
       setUser(JSON.stringify(response.data));
       Swal.fire('Acceso', 'Logeado correctamente');
       void push('/mis-cursos')
   }).catch((error: unknown) => {
+      setEnviando(false);
       // El interceptor de sesión ignora el POST /auth: aquí se muestra el
       // mensaje específico según el estado (401 credenciales, 403 permisos,
       // 429 con Retry-After del limitador de intentos)
@@ -55,14 +64,18 @@ const Acceso: NextPage = () => {
         <form className="form-signin" onSubmit={submitForm}>
         <div>
               <label htmlFor="inputEmail" className="visually-hidden">Email address</label>
-              <input type="email" id="inputEmail" name="email" onChange={handleInput} value={formData.email} className="form-control" placeholder="Email address" required />
+              <input type="email" id="inputEmail" name="email" onChange={handleInput} value={formData.email} className="form-control" placeholder="Email address"
+                autoComplete="email" spellCheck={false} required />
           </div>
           <div>
               <label htmlFor="inputPassword" className="visually-hidden">Password</label>
-              <input type="password" id="inputPassword" name="password" onChange={handleInput} value={formData.password} className="form-control" placeholder="Password" required/>
+              <input type="password" id="inputPassword" name="password" onChange={handleInput} value={formData.password} className="form-control" placeholder="Password"
+                autoComplete="current-password" required/>
           </div>
           <div>
-              <button className="btn btn-primary btn-login" type="submit">Acceso</button>
+              <button className="btn btn-primary btn-login" type="submit" disabled={enviando}>
+                {enviando && <span className="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>}Acceso
+              </button>
           </div>
         </form>
       </div>
