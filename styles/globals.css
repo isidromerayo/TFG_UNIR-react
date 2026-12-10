@@ -303,3 +303,9 @@ button:focus-visible {
   color: #0a0d13;
   font-family: var(--font-primary);
 }
+
+/* F4 (M6): cifras tabulares en la columna de importes del carrito. */
+.curso-carrito,
+.total-carrito {
+  font-variant-numeric: tabular-nums;
+}

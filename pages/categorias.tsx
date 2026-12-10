@@ -39,7 +39,7 @@ const Categorias: NextPage = () => {
 
   return (
     <div className="container pagina-datos">
-      <h1>Categorias de nuestros cursos</h1>
+      <h1>Categorías de nuestros cursos</h1>
 
       {loading ? (
         <div className="sin-resultados" role="status">Cargando…</div>

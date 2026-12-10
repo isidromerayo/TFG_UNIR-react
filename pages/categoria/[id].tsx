@@ -6,6 +6,7 @@ import api from '../../utils/api'
 import { fetchFromServer } from '../../utils/serverFetch'
 import { Categoria as CategoriaType, Curso, NextPageContext, ApiError, CursoEmbedded } from '../../types'
 import { logger } from '../../utils/logger'
+import { formateaMoneda } from '../../utils/format'
 
 function Categoria({ data, error = false }: { data?: CategoriaType | null, error?: boolean }) {
 
@@ -52,7 +53,7 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
       {loading && (
         <div className="sin-resultados" role="status">Cargando…</div>
       )}
-      <h1>Categoria <span className="destacar-palabra"> {data.nombre}</span>, sus cursos...</h1>
+      <h1>Categoría <span className="destacar-palabra"> {data.nombre}</span>, sus cursos…</h1>
       <div>
         {cursos.length === 0 ? (<div className="sin-resultados">
           Sin cursos en esta categoría
@@ -64,10 +65,10 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
               <h2> {curso.titulo} </h2>
             </div>
             <div>
-              Valoración media:  {curso.valoracionMedia} / precio: {curso.precio}
+              Valoración media: {curso.valoracionMedia} / precio: {formateaMoneda(curso.precio)}
             </div>
             <div>
-              <Link href={`/curso/${curso.id}`}><span>detalle del curso</span><i
+              <Link href={`/curso/${curso.id}`}><span>Detalle del curso</span><i
                 className="bi bi-arrow-right" aria-hidden="true"></i></Link>
             </div>
           </section>

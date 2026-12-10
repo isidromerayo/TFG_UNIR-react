@@ -4,7 +4,7 @@ import Script from 'next/script'
 class MyDocument extends Document {
   render() {
     return (
-      <Html lang="en">
+      <Html lang="es">
         <Head>
           <title>Frontend - React</title>
           <meta charSet="utf-8" />

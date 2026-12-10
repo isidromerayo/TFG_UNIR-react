@@ -24,16 +24,15 @@ export default function SliderComponent() {
 
             {/* F2.2: titular del hero = único <h1> del home */}
             <h1>Encuentra tu curso</h1>
-            <p>Facere distinctio molestiae nisi fugit tenetur repellat non praesentium nesciunt optio quis sit odio nemo
-              quisquam. eius quos reiciendis eum vel eum voluptatem eum maiores eaque id optio ullam occaecati odio est
-              possimus vel reprehenderit</p>
+            <p>Compara valoraciones, precios y contenidos de los cursos y encuentra el que mejor encaja con
+              lo que buscas.</p>
             <form 
               onSubmit={buscarCursos} 
               className="form-search d-flex align-items-stretch mb-3"
               role="search"
             >
               <input type="text" className="form-control" placeholder="nombre del curso" name="query" autoComplete="off" aria-label="buscador de cursos" />
-              <button type="submit" className="btn btn-primary">Search</button>
+              <button type="submit" className="btn btn-primary">Buscar</button>
             </form>
 
             <div className="row gy-4">

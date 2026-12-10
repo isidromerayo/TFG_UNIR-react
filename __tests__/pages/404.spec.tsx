@@ -7,7 +7,7 @@ describe('404 Page', () => {
         const { container } = render(<Custom404 />);
 
         // Check for main heading
-        expect(screen.getByText('Página no encontrada...')).toBeInTheDocument();
+        expect(screen.getByText('Página no encontrada…')).toBeInTheDocument();
 
         // F2.9: mensaje legible, sin <pre>, y con acción de retorno
         expect(screen.getByText(/Error 404/)).toBeInTheDocument();

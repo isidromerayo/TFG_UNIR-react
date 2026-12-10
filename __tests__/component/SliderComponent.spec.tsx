@@ -36,7 +36,7 @@ describe('SliderComponent', () => {
     expect(input).toBeInTheDocument();
     
     // Verifica que el botón de búsqueda esté presente
-    const button = screen.getByRole('button', { name: /search/i });
+    const button = screen.getByRole('button', { name: /buscar/i });
     expect(button).toBeInTheDocument();
   });
   

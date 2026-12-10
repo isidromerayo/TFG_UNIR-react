@@ -1,6 +1,7 @@
 import { API_URL } from '../../utils'
 import Link from 'next/link';
 import { fetchFromServer } from '../../utils/serverFetch';
+import { formateaFecha } from '../../utils/format';
 import { Valoracion as ValoracionType, Curso, Usuario, NextPageContext } from '../../types';
 
 interface ValoracionPageData {
@@ -31,7 +32,7 @@ function Valoracion({ data, error = false }: { readonly data?: ValoracionPageDat
           {alumno.nombre} {alumno.apellidos}
         </div>
         <div className="info-valoracion">
-          Valoración <span className="valoracion-puntos">{valoracion.puntuacion}/5</span> / Fecha <span className="fecha">{valoracion.fecha}</span>
+          Valoración <span className="valoracion-puntos">{valoracion.puntuacion}/5</span> / Fecha <span className="fecha">{formateaFecha(valoracion.fecha)}</span>
         </div>
         <div className="info-comentario">
           {valoracion.comentario}
@@ -40,7 +41,7 @@ function Valoracion({ data, error = false }: { readonly data?: ValoracionPageDat
 
           Curso de <Link href={`/curso/${curso.id}`} className="">
             <span className="">{curso.titulo}</span>
-          </Link> actualizado <span className="">{curso.fechaActualizacion}</span> valoración media <span className="destacar-info">{curso.valoracionMedia}</span>,
+          </Link> actualizado <span className="">{formateaFecha(curso.fechaActualizacion)}</span> valoración media <span className="destacar-info">{curso.valoracionMedia}</span>,
           profesor/a <span>
             {curso.instructor ? (
               `${curso.instructor.nombre} ${curso.instructor.apellidos}`

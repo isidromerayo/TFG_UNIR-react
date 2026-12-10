@@ -7,6 +7,7 @@ import { CartItem } from '../../types';
 import Swal from 'sweetalert2';
 import { useCartStore } from '../../store/useCartStore';
 import { logger } from '../../utils/logger';
+import { formateaMoneda, formateaFecha } from '../../utils/format';
 
 export default function CursoPage() {
   const router = useRouter();
@@ -92,9 +93,9 @@ export default function CursoPage() {
       <section className="detalle-curso">
         <p>{data.descripcion}</p>
         <p className="description">Valoración: <b>{data.valoracionMedia}/5</b></p>
-        <p className="description">Precio {data.precio}</p>
+        <p className="description">Precio {formateaMoneda(data.precio)}</p>
         <p className="descripcion">
-          Creado: {data.fechaCreacion} / actualizado: {data.fechaActualizacion}
+          Creado: {formateaFecha(data.fechaCreacion)} / actualizado: {formateaFecha(data.fechaActualizacion)}
         </p>
         {data.instructor && (
           <p className="info-instructor">

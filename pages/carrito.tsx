@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { useRouter } from 'next/router';
 import { CartItem } from '../types';
 import { logger } from '../utils/logger';
+import { formateaMoneda, formateaFecha } from '../utils/format';
 
 const Carrito: NextPage = () => {
 
@@ -43,7 +44,7 @@ const Carrito: NextPage = () => {
        const realizarCompra = ():void =>{
             if (getToken()) {
             Swal.fire({
-                title: '¿Estas seguro de realizar la compra?',
+                title: '¿Estás seguro de realizar la compra?',
                 text: "No se puede deshacer",
                 showCancelButton: true
               }).then((result) => {
@@ -78,12 +79,12 @@ const Carrito: NextPage = () => {
             <div>
             <h2>Cursos a comprar</h2>
             <ul>
-            {cartState.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {product.precio} 
-            <button type="button" className="btn btn-warning borrar-curso-carrito" aria-label={`Quitar del carrito ${product.titulo}`} onClick={ () => void deleteCursoCarrito(product)}>borrar</button></li>))}
+            {cartState.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {formateaMoneda(product.precio)} 
+            <button type="button" className="btn btn-warning borrar-curso-carrito" aria-label={`Quitar del carrito ${product.titulo}`} onClick={ () => void deleteCursoCarrito(product)}>Quitar</button></li>))}
             </ul>
-        <div className="total-carrito">Total: <span className="destacar-info">{ totalCompra }</span></div>
+        <div className="total-carrito">Total: <span className="destacar-info">{ formateaMoneda(totalCompra) }</span></div>
         <div className="boton-comprar">
-          <button type="button" className="btn btn-primary" onClick={realizarCompra}>comprar</button>
+          <button type="button" className="btn btn-primary" onClick={realizarCompra}>Finalizar compra</button>
 
         </div>
       </div>

@@ -12,7 +12,7 @@ import { Categoria, ApiError } from '../types';
 import { logger } from '../utils/logger';
 
 export default function HeaderComponent() {
-    const { push, asPath } = useRouter();
+    const { push, asPath, pathname } = useRouter();
 
     const [data, setData] = useState<Categoria[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -138,20 +138,20 @@ export default function HeaderComponent() {
                     </button>
                     <nav id="navbar" className="navbar" aria-label="Navegación principal">
                         <ul>
-                            <li><Link href="/" className="active">Home</Link></li>
-                            <li className="dropdown"><Link href="/categorias"><span>Categorias</span><i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
+                            <li><Link href="/" className={pathname === "/" ? "active" : undefined}>Home</Link></li>
+                            <li className="dropdown"><Link href="/categorias"><span>Categorías</span><i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
                                 <ul>
                                     {loading ? (
                                         <li><span role="status">Cargando…</span></li>
                                     ) : (
                                         <MenuCategoriaComponent data={data} />
                                     )}
-                                    <li><Link href="/categorias">...</Link></li>
+                                    <li><Link href="/categorias">Ver todas</Link></li>
                                 </ul>
 
                             </li>
                             {/* F2.3: texto accesible fuera del icono; sin title con errata */}
-                            <li><Link href="/carrito" data-cy="carrito-link" title="Carrito de la compra"><span>Carrito</span><i className="bi bi-cart4" aria-hidden="true"></i></Link></li>
+                            <li><Link href="/carrito" data-cy="carrito-link" title="Carrito de la compra" className={pathname === "/carrito" ? "active" : undefined}><span>Carrito</span><i className="bi bi-cart4" aria-hidden="true"></i></Link></li>
                             {isLogin && (
                                 <li className="dropdown">
                                     <Link href="/mis-datos" active-class="active">
@@ -167,8 +167,8 @@ export default function HeaderComponent() {
                             )}
                             {!isLogin && (
                                 <>
-                                    <li><Link href="/registro">Registro</Link></li>
-                                    <li><Link href="/acceso" className="get-a-quote">Acceso</Link></li>
+                                    <li><Link href="/registro" className={pathname === "/registro" ? "active" : undefined}>Registro</Link></li>
+                                    <li><Link href="/acceso" className={`get-a-quote${pathname === "/acceso" ? " active" : ""}`}>Acceso</Link></li>
                                 </>
                             )}
 

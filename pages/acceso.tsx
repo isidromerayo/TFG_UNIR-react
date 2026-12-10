@@ -63,18 +63,18 @@ const Acceso: NextPage = () => {
       <div className="col-lg-8">
         <form className="form-signin" onSubmit={submitForm}>
         <div>
-              <label htmlFor="inputEmail" className="visually-hidden">Email address</label>
+              <label htmlFor="inputEmail" className="visually-hidden">Correo electrónico</label>
               <input type="email" id="inputEmail" name="email" onChange={handleInput} value={formData.email} className="form-control" placeholder="ej. nombre@ejemplo.es"
                 autoComplete="email" spellCheck={false} required />
           </div>
           <div>
-              <label htmlFor="inputPassword" className="visually-hidden">Password</label>
+              <label htmlFor="inputPassword" className="visually-hidden">Contraseña</label>
               <input type="password" id="inputPassword" name="password" onChange={handleInput} value={formData.password} className="form-control"
                 autoComplete="current-password" required/>
           </div>
           <div>
               <button className="btn btn-primary btn-login" type="submit" disabled={enviando}>
-                {enviando && <span className="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>}Acceso
+                {enviando && <span className="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>}Iniciar sesión
               </button>
           </div>
         </form>

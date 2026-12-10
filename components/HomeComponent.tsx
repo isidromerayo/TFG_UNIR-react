@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HomePageData, Curso, Valoracion } from '../types';
+import { formateaFecha } from '../utils/format';
 
 export default function HomeComponent({data}: Readonly<{ data: HomePageData }>) {
     const { cursos_mas_valorados, valoraciones_cursos, cursos_actualizados } = data;
@@ -23,9 +24,9 @@ export default function HomeComponent({data}: Readonly<{ data: HomePageData }>) 
                                         <h3>{datos.titulo}</h3>
                                         <p className="description">{datos.descripcion}</p>
                                         <p className="description">valoración media: <b>{datos.valoracionMedia}/5</b> / actualizado: {
-                                            datos.fechaActualizacion}</p>
+                                            formateaFecha(datos.fechaActualizacion)}</p>
                                         <Link href={`/curso/${datos.id}`} className="">
-                                            <span>Detalle</span><i className="bi bi-arrow-right" aria-hidden="true"></i>
+                                            <span>Ver detalle</span><i className="bi bi-arrow-right" aria-hidden="true"></i>
                                         </Link>
                                     </div>
                                 </div>
@@ -70,7 +71,7 @@ export default function HomeComponent({data}: Readonly<{ data: HomePageData }>) 
 
                     <div className="row gy-4 cursos-actualizaciones">
                         <div>
-                            <h2>Ultimas actualizaciones</h2>
+                            <h2>Últimas actualizaciones</h2>
                         </div>
                         {cursos_actualizados.length === 0 && (
                             <div className="sin-resultados">Sin actualizaciones recientes.</div>

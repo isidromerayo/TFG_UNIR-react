@@ -80,7 +80,7 @@ describe('Busqueda Page (componente)', () => {
     await waitFor(() => {
         expect(screen.getByText('React moderno')).toBeInTheDocument();
     });
-    expect(screen.getByText('detalle del curso')).toBeInTheDocument();
+    expect(screen.getByText('Detalle del curso')).toBeInTheDocument();
     expect(mockedLoggerError).not.toHaveBeenCalled();
   });
 

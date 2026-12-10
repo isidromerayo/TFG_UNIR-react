@@ -82,7 +82,7 @@ describe('HeaderComponent', () => {
       
       // Check main navigation items
       cy.contains('Home').should('be.visible')
-      cy.contains('Categorias').should('be.visible')
+      cy.contains('Categorías').should('be.visible')
       cy.get('a[href="/carrito"]').should('be.visible')
     })
 
@@ -92,7 +92,7 @@ describe('HeaderComponent', () => {
       
       // Should have either authenticated or unauthenticated menu
       cy.get('nav#navbar').should('contain.text', 'Home')
-      cy.get('nav#navbar').should('contain.text', 'Categorias')
+      cy.get('nav#navbar').should('contain.text', 'Categorías')
       
       // Should have either "Registro" or "Privado" (depending on auth state)
       cy.get('nav#navbar').then(($nav) => {
@@ -172,7 +172,7 @@ describe('HeaderComponent', () => {
 
       // Component should render normally
       cy.get('nav#navbar').should('be.visible')
-      cy.contains('Categorias').should('be.visible')
+      cy.contains('Categorías').should('be.visible')
     })
   })
 

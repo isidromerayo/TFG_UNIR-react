@@ -68,7 +68,7 @@ describe('Categorias Page', () => {
         render(<Categorias />);
 
         await waitFor(() => {
-            expect(screen.getByRole('heading', { name: /Categorias de nuestros cursos/i })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: /Categorías de nuestros cursos/i })).toBeInTheDocument();
         });
         expect(screen.queryByText('Frontend')).not.toBeInTheDocument();
         expect(mockedLoggerError).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ describe('Categorias Page', () => {
         render(<Categorias />);
 
         await waitFor(() => {
-            expect(screen.getByRole('heading', { name: /Categorias de nuestros cursos/i })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: /Categorías de nuestros cursos/i })).toBeInTheDocument();
         });
         expect(screen.queryByText('...Data Loading.....')).not.toBeInTheDocument();
         expect(mockedLoggerError).toHaveBeenCalledWith(
