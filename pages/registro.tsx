@@ -126,9 +126,9 @@ placeholder="ej. nombre.apellido@ejemplo.es" />
             <div className="col-md-6 form-group">
               <label htmlFor="pass" className="label">Contraseña (*)</label>
               <input type="password" id="pass" className="form-control"  {...register("password")}
-autoComplete="new-password" aria-describedby="pass-hint" />
+autoComplete="new-password" aria-describedby="pass-hint pass-error" />
               <small id="pass-hint" className="form-text text-muted">{PASSWORD_LENGTH_HINT}</small>
-              <span className="error-form" role="alert">{errors.password?.message}</span>
+              <span className="error-form" id="pass-error" role="alert">{errors.password?.message}</span>
 
 
             </div>

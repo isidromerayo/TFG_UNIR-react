@@ -72,6 +72,7 @@ export default function CursoPage() {
   if (error) {
     return (
       <div className="container pagina-datos">
+        <h1>Curso no disponible</h1>
         <p>No se pudo cargar el curso. Inténtelo de nuevo más tarde.</p>
         <Link href="/">Volver al inicio</Link>
       </div>
@@ -81,7 +82,7 @@ export default function CursoPage() {
   if (!data) {
     return (
       <div className="container pagina-datos">
-        <p>Curso no encontrado</p>
+        <h1>Curso no encontrado</h1>
         <Link href="/">Volver al inicio</Link>
       </div>
     );
@@ -102,7 +103,7 @@ export default function CursoPage() {
             Profesor/a <span>
               {data.instructor.nombre} {data.instructor.apellidos}
             </span>
-            {data.instructor.descripcion && ` "${data.instructor.descripcion}"`}
+            {data.instructor.descripcion && ` “${data.instructor.descripcion}”`}
           </p>
         )}
         <p>

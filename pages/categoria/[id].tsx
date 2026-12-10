@@ -13,6 +13,8 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
   const router = useRouter()
   const [cursos, setCursos] = useState<Curso[]>([])
   const [loading, setLoading] = useState<boolean>(true)
+  // F6: el fallo de red no debe presentarse como "Sin cursos en esta categoría"
+  const [errorCursos, setErrorCursos] = useState<boolean>(false)
 
   useEffect(() => {
     if (!data) {
@@ -31,6 +33,7 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
           status: apiError.response?.status
         })
         setCursos([])
+        setErrorCursos(true)
       } finally {
         setLoading(false)
       }
@@ -55,9 +58,11 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
       )}
       <h1>Categoría <span className="destacar-palabra"> {data.nombre}</span>, sus cursos…</h1>
       <div>
-        {cursos.length === 0 ? (<div className="sin-resultados">
+        {!loading && errorCursos ? (<div className="sin-resultados" role="status">
+          No se han podido cargar los cursos de la categoría.
+        </div>) : (!loading && cursos.length === 0 ? (<div className="sin-resultados">
           Sin cursos en esta categoría
-        </div>) : ''}
+        </div>) : '')}
 
         {cursos.map(curso => (
           <section className="listado-categorias" key={curso.id}>

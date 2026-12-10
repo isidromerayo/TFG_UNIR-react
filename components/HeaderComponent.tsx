@@ -22,6 +22,22 @@ export default function HeaderComponent() {
     // F2.1 (design D2): el estado del menú móvil vive en el componente.
     const [navAbierto, setNavAbierto] = useState<boolean>(false);
 
+    // F6: los submenus del drawer movil eran inalcanzables (el JS vendido se
+    // binda en DOMContentLoaded, antes de que React monte el navbar, y la
+    // capa propia solo compensaba :focus-within >=1280px). El componente es
+    // dueno del estado; onClickCapture + preventDefault corta la navegacion
+    // del enlace padre (Next Link ignora eventos ya previnidos).
+    const [subabierto, setSubabierto] = useState<{ [clave: string]: boolean }>({});
+
+    function toggleSubmenu(event: React.MouseEvent<HTMLAnchorElement>, clave: string) {
+        if (!window.matchMedia('(max-width: 1279px)').matches) {
+            return; // escritorio: hover/focus-within CSS
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        setSubabierto((prev) => ({ ...prev, [clave]: !prev[clave] }));
+    }
+
     useEffect(() => {
         setIsLogin(!!getToken());
     }, [asPath]);
@@ -40,6 +56,7 @@ export default function HeaderComponent() {
     useEffect(() => {
         document.body.classList.remove('mobile-nav-active');
         setNavAbierto(false);
+        setSubabierto({});
     }, [asPath]);
 
     useEffect(() => {
@@ -106,7 +123,7 @@ export default function HeaderComponent() {
             removeToken()
             removeUser()
             setIsLogin(false)
-            Swal.fire('Acceso', 'Cierre de sesion correcta');
+            Swal.fire('Acceso', 'Cierre de sesión correcta');
             void push('/')
         }).catch((error) => {
             logger.error('Error al cerrar sesión:', error)
@@ -139,8 +156,8 @@ export default function HeaderComponent() {
                     <nav id="navbar" className="navbar" aria-label="Navegación principal">
                         <ul>
                             <li><Link href="/" className={pathname === "/" ? "active" : undefined}>Home</Link></li>
-                            <li className="dropdown"><Link href="/categorias"><span>Categorías</span><i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
-                                <ul>
+                            <li className="dropdown"><Link href="/categorias" className={pathname === "/categorias" ? "active" : undefined} onClickCapture={(e) => toggleSubmenu(e, 'cat')}><span>Categorías</span><i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
+                                <ul className={subabierto.cat ? 'dropdown-active' : undefined}>
                                     {loading ? (
                                         <li><span role="status">Cargando…</span></li>
                                     ) : (
@@ -154,10 +171,10 @@ export default function HeaderComponent() {
                             <li><Link href="/carrito" data-cy="carrito-link" title="Carrito de la compra" className={pathname === "/carrito" ? "active" : undefined}><span>Carrito</span><i className="bi bi-cart4" aria-hidden="true"></i></Link></li>
                             {isLogin && (
                                 <li className="dropdown">
-                                    <Link href="/mis-datos" active-class="active">
+                                    <Link href="/mis-datos" className={pathname === "/mis-datos" ? "active" : undefined} onClickCapture={(e) => toggleSubmenu(e, 'priv')}>
                                         <span><i className="bi bi-file-person iconos-menu" aria-hidden="true"></i> Privado</span>
                                         <i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
-                                    <ul>
+                                    <ul className={subabierto.priv ? 'dropdown-active' : undefined}>
                                         <li><Link href="/mis-datos">Mis datos</Link></li>
                                         <li><Link href="/mis-cursos">Mis cursos</Link></li>
                                         {/* F2.9 (M7): logout como botón con confirmación */}

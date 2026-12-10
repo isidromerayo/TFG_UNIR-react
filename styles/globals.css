@@ -279,7 +279,9 @@ button:focus-visible {
   font-weight: bold;
 }
 
-.error-form::before {
+/* F6: el marcador solo cuando hay mensaje (los spans role=alert se
+   renderizan vacios sin errores y mostraban un "!" huerfano). */
+.error-form:not(:empty)::before {
   content: "! ";
   font-weight: 700;
 }
@@ -396,4 +398,36 @@ input {
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/*--------------------------------------------------------------
+# F6 (re-auditoria WIG)
+--------------------------------------------------------------*/
+
+/* F6 - bootstrap-icons (la fuente realmente usada por los iconos bi)
+   se sirve con font-display: block; se re-declara con swap. */
+@font-face {
+  font-family: "bootstrap-icons";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2") format("woff2");
+}
+
+/* F6 - UGC restante: comentarios de valoracion y encabezados con
+   contenido dinamico (nombre de curso/categoria/query) no deben
+   desbordar el contenedor. */
+.info-comentario {
+  overflow-wrap: anywhere;
+}
+
+h1,
+.destacar-palabra {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* F6 - contraste AA del boton de logout (~4.6:1 sobre blanco). */
+.navbar ul .logout-enlace {
+  color: #6b7280;
 }

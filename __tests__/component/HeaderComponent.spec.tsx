@@ -194,7 +194,7 @@ describe("HeaderComponent", () => {
       expect(services.removeToken).toHaveBeenCalledTimes(1);
       expect(services.removeUser).toHaveBeenCalledTimes(1);
     });
-    expect(Swal.fire).toHaveBeenCalledWith("Acceso", "Cierre de sesion correcta");
+    expect(Swal.fire).toHaveBeenCalledWith("Acceso", "Cierre de sesión correcta");
 
     // Y que la navegación la hace el router (SPA)
     expect(mockPush).toHaveBeenCalledWith("/");

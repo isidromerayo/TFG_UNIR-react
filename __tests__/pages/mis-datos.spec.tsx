@@ -39,7 +39,10 @@ describe('MisDatos Page', () => {
         (getUser as jest.Mock).mockReturnValue(null);
         render(<MisDatos />);
 
-        expect(screen.queryByText('Mis datos')).not.toBeInTheDocument();
+        // F6: ya no es una pagina en blanco: estado "sin sesion" con accion
+        expect(screen.getByText('Mis datos')).toBeInTheDocument();
+        expect(screen.getByText('No has iniciado sesión.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Accede a tu cuenta para ver tus datos' })).toBeInTheDocument();
     });
 
     describe('getServerSideProps', () => {

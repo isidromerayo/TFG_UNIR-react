@@ -6,6 +6,7 @@ class MyDocument extends Document {
     return (
       <Html lang="es">
         <Head>
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="theme-color" content="#7cc5d9" />
           <meta charSet="utf-8" />
           {/* eslint-disable-next-line @next/next/no-css-tags */}

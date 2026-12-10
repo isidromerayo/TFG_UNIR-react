@@ -9,6 +9,8 @@ function Busqueda({ query_string }: { query_string: string; }) {
 
     const [cursos, setCursos] = useState<Curso[] | undefined>();
     const [loading, setLoading] = useState<boolean>(true);
+    // F6: el fallo de red se distingue de "sin resultados"
+    const [error, setError] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchData = async (query: string) => {
@@ -24,6 +26,7 @@ function Busqueda({ query_string }: { query_string: string; }) {
                     status: apiError.response?.status
                 });
                 setCursos([]);
+                setError(true);
             } finally {
                 setLoading(false);
             }
@@ -37,12 +40,17 @@ function Busqueda({ query_string }: { query_string: string; }) {
                 <div className="sin-resultados" role="status">Cargando…</div>
             ) : null}
             <h1>Búsqueda de nuestros cursos: <span className="destacar-palabra">{query_string}</span></h1>
-            {!loading && (!cursos || cursos.length === 0) ? (<div className="sin-resultados">
-                No hay resultados para el texto indicado, revise o refine la palabra de búsqueda…
+            {!loading && error ? (<div className="sin-resultados" role="status">
+                No se ha podido completar la búsqueda.
                 <p>
                     <Link href="/">volver al inicio</Link>
                 </p>
-            </div>) : ''}
+            </div>) : (!loading && (!cursos || cursos.length === 0) ? (<div className="sin-resultados">
+                No hay resultados para el texto indicado, revise o refine la palabra de búsqueda…
+                <p>
+                    <Link href="/">Volver al inicio</Link>
+                </p>
+            </div>) : '')}
             {/* iterar */}
             {cursos ?
                 cursos.map((curso: Curso) => (

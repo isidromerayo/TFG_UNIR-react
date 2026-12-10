@@ -11,9 +11,10 @@ export default function SliderComponent() {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     const query = formData.get('query');
-    if (typeof query === 'string') {
-      push(`/busqueda/${query}`);
+    if (typeof query !== 'string' || !query.trim()) {
+      return;
     }
+    void push(`/busqueda/${encodeURIComponent(query.trim())}`);
   }
 
   return (
@@ -31,7 +32,7 @@ export default function SliderComponent() {
               className="form-search d-flex align-items-stretch mb-3"
               role="search"
             >
-              <input type="text" className="form-control" placeholder="nombre del curso" name="query" autoComplete="off" aria-label="buscador de cursos" />
+              <input type="text" className="form-control" placeholder="ej. Angular…" name="query" autoComplete="off" aria-label="buscador de cursos" />
               <button type="submit" className="btn btn-primary">Buscar</button>
             </form>
 
@@ -43,7 +44,7 @@ export default function SliderComponent() {
           </div>
 
           <div className="col-lg-5 order-1 order-lg-2 hero-img">
-            <Image src="/assets/img/hero-img.svg" className="img-fluid mb-3 mb-lg-0" alt="Slider imagen" width={500} height={400} />
+            <Image src="/assets/img/hero-img.svg" className="img-fluid mb-3 mb-lg-0" alt="Slider imagen" width={500} height={400} priority />
           </div>
 
         </div>

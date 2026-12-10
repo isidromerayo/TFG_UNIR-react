@@ -17,7 +17,8 @@ export async function fetchFromServer<T>(url: string): Promise<ServerFetchResult
   try {
     const res = await fetch(url);
     if (res.status === 404) {
-      return { data: null, notFound: true, error: true };
+      // 404 = recurso inexistente (notFound), no fallo de la peticion (F6)
+      return { data: null, notFound: true, error: false };
     }
     if (!res.ok) {
       logger.error('Respuesta no ok del backend:', { url, status: res.status });

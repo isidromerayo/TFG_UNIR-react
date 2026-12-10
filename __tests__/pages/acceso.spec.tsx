@@ -54,7 +54,7 @@ describe('Acceso Page', () => {
           password: 'password123'
         })
       );
-      expect(mockFire).toHaveBeenCalledWith('Acceso', 'Logeado correctamente');
+      expect(mockFire).toHaveBeenCalledWith('Acceso', 'Sesión iniciada correctamente');
       expect(mockPush).toHaveBeenCalledWith('/mis-cursos');
     });
   });

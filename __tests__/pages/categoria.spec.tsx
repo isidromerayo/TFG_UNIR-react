@@ -138,13 +138,13 @@ describe('Categoria Page (componente)', () => {
     expect(mockedLoggerError).not.toHaveBeenCalled();
   });
 
-  it('muestra el aviso vacío y registra el error si la petición rechaza', async () => {
+  it('distingue el fallo de red del vacio (F6)', async () => {
     mockedApiGet.mockRejectedValue({ message: 'boom', response: { status: 503 } });
 
     render(<CategoriaPage data={categoria} />);
 
     await waitFor(() => {
-      expect(screen.getByText('Sin cursos en esta categoría')).toBeInTheDocument();
+      expect(screen.getByText(/No se han podido cargar los cursos de la categoría/)).toBeInTheDocument();
     });
     expect(mockedLoggerError).toHaveBeenCalledWith(
       'Error al cargar los cursos de la categoría:',

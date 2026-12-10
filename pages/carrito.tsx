@@ -21,7 +21,7 @@ const Carrito: NextPage = () => {
        // F2.12 (M8): la baja se confirma antes de mutar el store.
        const deleteCursoCarrito = (product: CartItem): Promise<unknown> => {
             return Swal.fire({
-                title: `¿Quitar "${product.titulo}" del carrito?`,
+                title: `¿Quitar \u201C${product.titulo}\u201D del carrito?`,
                 showCancelButton: true,
                 confirmButtonText: 'Quitar',
                 cancelButtonText: 'Cancelar'

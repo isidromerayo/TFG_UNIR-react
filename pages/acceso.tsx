@@ -44,7 +44,7 @@ const Acceso: NextPage = () => {
       setEnviando(false);
       setToken(response.data.token);
       setUser(JSON.stringify(response.data));
-      Swal.fire('Acceso', 'Logeado correctamente');
+      Swal.fire('Acceso', 'Sesión iniciada correctamente');
       void push('/mis-cursos')
   }).catch((error: unknown) => {
       setEnviando(false);
