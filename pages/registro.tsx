@@ -104,14 +104,14 @@ const Registro: NextPage = () => {
               <label htmlFor="nombre" className="label">Nombre (*)</label>
               <input type="text" id="nombre" className="form-control" {...register("nombre")}
                 autoComplete="given-name" aria-describedby="nombre-error"
-                placeholder="indique su nombre" />
+ />
               <span className="error-form" id="nombre-error" role="alert">{errors.nombre?.message}</span>
             </div>
             <div className="col-md-8 form-group">
               <label htmlFor="apellidos" className="label">Apellidos (*)</label>
               <input type="text" id="apellidos" className="form-control"  {...register("apellidos")}
                 autoComplete="family-name" aria-describedby="apellidos-error"
-                placeholder="indique sus apellidos" />
+ />
               <span className="error-form" id="apellidos-error" role="alert">{errors.apellidos?.message}</span>
 
             </div>
@@ -119,14 +119,14 @@ const Registro: NextPage = () => {
               <label htmlFor="email" className="label">Correo electrónico (*)</label>
               <input type="email" id="email" className="form-control"  {...register("email")}
                 autoComplete="email" spellCheck={false} aria-describedby="email-error"
-                placeholder="indique su correo electrónico" />
+placeholder="ej. nombre.apellido@ejemplo.es" />
               <span className="error-form" id="email-error" role="alert">{errors.email?.message}</span>
 
             </div>
             <div className="col-md-6 form-group">
               <label htmlFor="pass" className="label">Contraseña (*)</label>
               <input type="password" id="pass" className="form-control"  {...register("password")}
-                placeholder="indique su contraseña" autoComplete="new-password" aria-describedby="pass-hint" />
+autoComplete="new-password" aria-describedby="pass-hint" />
               <small id="pass-hint" className="form-text text-muted">{PASSWORD_LENGTH_HINT}</small>
               <span className="error-form" role="alert">{errors.password?.message}</span>
 

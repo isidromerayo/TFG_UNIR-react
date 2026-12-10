@@ -64,12 +64,12 @@ const Acceso: NextPage = () => {
         <form className="form-signin" onSubmit={submitForm}>
         <div>
               <label htmlFor="inputEmail" className="visually-hidden">Email address</label>
-              <input type="email" id="inputEmail" name="email" onChange={handleInput} value={formData.email} className="form-control" placeholder="Email address"
+              <input type="email" id="inputEmail" name="email" onChange={handleInput} value={formData.email} className="form-control" placeholder="ej. nombre@ejemplo.es"
                 autoComplete="email" spellCheck={false} required />
           </div>
           <div>
               <label htmlFor="inputPassword" className="visually-hidden">Password</label>
-              <input type="password" id="inputPassword" name="password" onChange={handleInput} value={formData.password} className="form-control" placeholder="Password"
+              <input type="password" id="inputPassword" name="password" onChange={handleInput} value={formData.password} className="form-control"
                 autoComplete="current-password" required/>
           </div>
           <div>

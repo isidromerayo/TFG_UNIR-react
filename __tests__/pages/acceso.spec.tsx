@@ -42,8 +42,8 @@ describe('Acceso Page', () => {
     mockPost.mockResolvedValue({ data: { token: 'fake-token' } });
     render(<Acceso />);
 
-    fireEvent.change(screen.getByPlaceholderText(/email address/i), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /acceso/i }));
 
     await waitFor(() => {
@@ -63,8 +63,8 @@ describe('Acceso Page', () => {
     mockPost.mockRejectedValue(new Error('Acceso denegado'));
     render(<Acceso />);
 
-    fireEvent.change(screen.getByPlaceholderText(/email address/i), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /acceso/i }));
 
     await waitFor(() => {
@@ -77,8 +77,8 @@ describe('Acceso Page', () => {
     mockPost.mockRejectedValue({ response: { status: 401, data: { message: 'Bad credentials' } } });
     render(<Acceso />);
 
-    fireEvent.change(screen.getByPlaceholderText(/email address/i), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /acceso/i }));
 
     await waitFor(() => {
@@ -90,8 +90,8 @@ describe('Acceso Page', () => {
     mockPost.mockRejectedValue({ response: { status: 429, headers: { 'retry-after': '45' } } });
     render(<Acceso />);
 
-    fireEvent.change(screen.getByPlaceholderText(/email address/i), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /acceso/i }));
 
     await waitFor(() => {
@@ -103,8 +103,8 @@ describe('Acceso Page', () => {
     mockPost.mockRejectedValue({ response: { status: 429 } });
     render(<Acceso />);
 
-    fireEvent.change(screen.getByPlaceholderText(/email address/i), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /acceso/i }));
 
     await waitFor(() => {
@@ -116,8 +116,8 @@ describe('Acceso Page', () => {
     mockPost.mockRejectedValue({ response: { status: 403 } });
     render(<Acceso />);
 
-    fireEvent.change(screen.getByPlaceholderText(/email address/i), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /acceso/i }));
 
     await waitFor(() => {
