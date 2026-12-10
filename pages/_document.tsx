@@ -6,7 +6,7 @@ class MyDocument extends Document {
     return (
       <Html lang="es">
         <Head>
-          <title>Frontend - React</title>
+          <meta name="theme-color" content="#7cc5d9" />
           <meta charSet="utf-8" />
           {/* eslint-disable-next-line @next/next/no-css-tags */}
           <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css" />

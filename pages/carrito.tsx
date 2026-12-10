@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { NextPage } from 'next'
 import { useCartStore } from '../store/useCartStore';
 import { getToken } from '../services/session';
@@ -6,12 +5,9 @@ import Swal from 'sweetalert2';
 import { useRouter } from 'next/router';
 import { CartItem } from '../types';
 import { logger } from '../utils/logger';
-import { formateaMoneda, formateaFecha } from '../utils/format';
+import { formateaMoneda } from '../utils/format';
 
 const Carrito: NextPage = () => {
-
-    const [cartState, setCartState] = useState<CartItem[]>([])
-    const [loading, setLoading] = useState<boolean>(true);
 
     const router = useRouter()
     
@@ -20,10 +16,7 @@ const Carrito: NextPage = () => {
     const removeFromCart = useCartStore(state => state.removeFromCart)
     const removeAllFromCart = useCartStore(state => state.clearCart)
 
-    useEffect(() => {
-        setCartState(cart)
-        setLoading(false)
-       }, [cart])
+
 
        // F2.12 (M8): la baja se confirma antes de mutar el store.
        const deleteCursoCarrito = (product: CartItem): Promise<unknown> => {
@@ -67,19 +60,17 @@ const Carrito: NextPage = () => {
 
        return (
             <div className="pagina-datos container">
-                {loading && (
-                    <div className="sin-resultados" role="status">Cargando…</div>
-                )}
+
                 <h1>Carrito</h1>
                 <section className="detalle-curso">
-                {cartState.length === 0 ?
+                {cart.length === 0 ?
                 <div className="sin-resultados">No hay productos en el carrito</div>
                 :
                 (    
             <div>
             <h2>Cursos a comprar</h2>
             <ul>
-            {cartState.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {formateaMoneda(product.precio)} 
+            {cart.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {formateaMoneda(product.precio)} 
             <button type="button" className="btn btn-warning borrar-curso-carrito" aria-label={`Quitar del carrito ${product.titulo}`} onClick={ () => void deleteCursoCarrito(product)}>Quitar</button></li>))}
             </ul>
         <div className="total-carrito">Total: <span className="destacar-info">{ formateaMoneda(totalCompra) }</span></div>

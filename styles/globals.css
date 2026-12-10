@@ -9,10 +9,6 @@
   background-color: aliceblue;
 }
 
-.icono-carrito {
-  font-size: 64px;
-}
-
 .pagina-datos {
   margin-top: 10em;
   margin-bottom: 2em;
@@ -92,11 +88,6 @@
   padding: 0.5em 1em;
   border-radius: 5px;
 }
-.pagina-datos {
-  margin-top: 10em;
-  margin-bottom: 2em;
-}
-
 .error-form {
   color: red;
   font-weight: bold;
@@ -308,4 +299,101 @@ button:focus-visible {
 .curso-carrito,
 .total-carrito {
   font-variant-numeric: tabular-nums;
+}
+
+/*--------------------------------------------------------------
+# F5 (WIG) — tema, motion, tactil, UGC y fuentes (capa propia)
+--------------------------------------------------------------*/
+
+/* F5.1 - La app es solo tema claro: los controles nativos (scrollbars,
+   inputs, date-pickers) deben pintarse en claro. */
+:root {
+  color-scheme: light;
+}
+
+/* F5.3 - prefers-reduced-motion: el vendido tiene transiciones de color
+   (preloader, scroll-top, hovers) y keyframes del template. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* F5.4 - Tactil: sin doble-tap-zoom ni flash de toque; safe-area en
+   header/footer full-bleed. */
+button,
+a,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header,
+.footer {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* F5.4 - Scroll anidado: panel movil del navbar (el modal es de
+   SweetAlert2, que gestiona su propio overscroll). */
+.navbar ul {
+  overscroll-behavior: contain;
+}
+
+/* F5.10 - El vendido all.min.css declara font-display: block (10x) y
+   deja el hueco en blanco hasta cargar los iconos; se re-declaran las
+   mismas familias con swap (mismos src locales). */
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/assets/vendor/fontawesome-free/webfonts/fa-solid-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/vendor/fontawesome-free/webfonts/fa-brands-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/vendor/fontawesome-free/webfonts/fa-regular-400.woff2") format("woff2");
+}
+
+/* F5.9 (M15) - UGC: titulos/descripciones/valoraciones largos no deben
+   romper las cards. */
+.service-item,
+.listado-categorias,
+.curso-carrito,
+.detalle_opinion {
+  min-width: 0;
+}
+
+.service-item > div {
+  min-width: 0;
+}
+
+.service-item h3,
+.listado-categorias h2,
+.curso-carrito {
+  overflow-wrap: anywhere;
+}
+
+.service-item .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

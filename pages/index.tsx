@@ -3,7 +3,7 @@ import SliderComponent from '../components/SliderComponent'
 import HomeComponent from '../components/HomeComponent'
 import { API_URL } from '../utils'
 import api from '../utils/api'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Curso, Valoracion, HomePageData } from '../types'
 import { logger } from '../utils/logger'
 
@@ -50,11 +50,12 @@ const Home: NextPage = () => {
     void cargarPortada();
   }, [])
   
-    const data: HomePageData = {
-      cursos_mas_valorados: valorados, 
-      valoraciones_cursos: valoraciones, 
+    // F5.11: objeto memoizado (antes se recreaba en cada render)
+    const data: HomePageData = useMemo(() => ({
+      cursos_mas_valorados: valorados,
+      valoraciones_cursos: valoraciones,
       cursos_actualizados: actualizados
-    };
+    }), [valorados, valoraciones, actualizados]);
 
     return (
       <>

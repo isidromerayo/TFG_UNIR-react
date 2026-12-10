@@ -39,9 +39,7 @@ function Valoracion({ data, error = false }: { readonly data?: ValoracionPageDat
         </div>
         <div className="info-curso">
 
-          Curso de <Link href={`/curso/${curso.id}`} className="">
-            <span className="">{curso.titulo}</span>
-          </Link> actualizado <span className="">{formateaFecha(curso.fechaActualizacion)}</span> valoración media <span className="destacar-info">{curso.valoracionMedia}</span>,
+          Curso de <Link href={`/curso/${curso.id}`}>{curso.titulo}</Link> actualizado {formateaFecha(curso.fechaActualizacion)} · valoración media <span className="destacar-info">{curso.valoracionMedia}</span>,
           profesor/a <span>
             {curso.instructor ? (
               `${curso.instructor.nombre} ${curso.instructor.apellidos}`
