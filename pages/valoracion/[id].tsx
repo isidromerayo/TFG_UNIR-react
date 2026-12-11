@@ -27,7 +27,7 @@ function Valoracion({ data, error = false }: { readonly data?: ValoracionPageDat
 
     <div className="container pagina-datos">
       <h1>Opinión</h1>
-      <section className="detalle_opinion">
+      <section className="detalle_opinion ugc-bloque">
         <div className="datos-alumno">
           {alumno.nombre} {alumno.apellidos}
         </div>
