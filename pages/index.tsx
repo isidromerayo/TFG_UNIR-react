@@ -57,24 +57,31 @@ const Home: NextPage = () => {
       cursos_actualizados: actualizados
     }), [valorados, valoraciones, actualizados]);
 
-    return (
-      <>
-        <SliderComponent/>
-
-        {loading ? (
+    const renderContenido = () => {
+      if (loading) {
+        return (
           <div className="container pagina-datos">
-            <div className="sin-resultados" role="status">Cargando…</div>
+            <output className="sin-resultados status-bloque">Cargando…</output>
           </div>
-        ) : error ? (
+        );
+      }
+      if (error) {
+        return (
           <div className="container pagina-datos">
             <div className="sin-resultados">No se han podido cargar los datos de la portada.{' '}
               <button type="button" className="btn btn-link p-0" onClick={() => void cargarPortada()}>Reintentar</button>
             </div>
           </div>
-        ) : (
-          <HomeComponent data={data}></HomeComponent>
-        )}
-        </>
+        );
+      }
+      return <HomeComponent data={data}></HomeComponent>;
+    };
+
+    return (
+      <>
+        <SliderComponent/>
+        {renderContenido()}
+      </>
     )
 }
 

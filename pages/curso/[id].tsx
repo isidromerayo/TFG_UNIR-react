@@ -64,7 +64,7 @@ export default function CursoPage() {
   if (loading) {
     return (
       <div className="container pagina-datos">
-        <div className="sin-resultados" role="status">Cargando…</div>
+        <output className="sin-resultados status-bloque">Cargando…</output>
       </div>
     );
   }

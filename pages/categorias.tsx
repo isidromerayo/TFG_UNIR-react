@@ -41,31 +41,37 @@ const Categorias: NextPage = () => {
     <div className="container pagina-datos">
       <h1>Categorías de nuestros cursos</h1>
 
-      {loading ? (
-        <div className="sin-resultados" role="status">Cargando…</div>
-      ) : error ? (
+      {renderCuerpo()}
+    </div>
+  )
+
+  function renderCuerpo() {
+    if (loading) {
+      return <output className="sin-resultados status-bloque">Cargando…</output>;
+    }
+    if (error) {
+      return (
         <div className="sin-resultados">No se han podido cargar las categorías.{' '}
           <button type="button" className="btn btn-link p-0" onClick={() => void fetchData()}>Reintentar</button>
         </div>
-      ) : categorias.length === 0 ? (
-        <div className="sin-resultados">Sin categorías por ahora.</div>
-      ) : (
-        categorias.map((categoria) => (
-          <section className="listado-categorias" key={categoria.id}>
-            <div>
-              <h2>{categoria.nombre}</h2>
-            </div>
-            <div>
-              {categoria.descripcion}
-              <Link href={`/categoria/${categoria.id}`}><span>ver cursos</span><i
-                className="bi bi-arrow-right" aria-hidden="true"></i></Link>
-            </div>
-          </section>
-        ))
-      )}
-    </div>
-
-  )
+      );
+    }
+    if (categorias.length === 0) {
+      return <div className="sin-resultados">Sin categorías por ahora.</div>;
+    }
+    return categorias.map((categoria) => (
+      <section className="listado-categorias" key={categoria.id}>
+        <div>
+          <h2>{categoria.nombre}</h2>
+        </div>
+        <div>
+          {categoria.descripcion}
+          <Link href={`/categoria/${categoria.id}`}><span>Ver cursos</span><i
+            className="bi bi-arrow-right" aria-hidden="true"></i></Link>
+        </div>
+      </section>
+    ));
+  }
 }
 
 export default Categorias

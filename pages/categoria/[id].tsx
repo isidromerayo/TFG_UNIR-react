@@ -8,7 +8,7 @@ import { Categoria as CategoriaType, Curso, NextPageContext, ApiError, CursoEmbe
 import { logger } from '../../utils/logger'
 import { formateaMoneda } from '../../utils/format'
 
-function Categoria({ data, error = false }: { data?: CategoriaType | null, error?: boolean }) {
+function Categoria({ data, error = false }: Readonly<{ data?: CategoriaType | null, error?: boolean }>) {
 
   const router = useRouter()
   const [cursos, setCursos] = useState<Curso[]>([])
@@ -54,15 +54,16 @@ function Categoria({ data, error = false }: { data?: CategoriaType | null, error
 
     <div className="container pagina-datos">
       {loading && (
-        <div className="sin-resultados" role="status">Cargando…</div>
+        <output className="sin-resultados status-bloque">Cargando…</output>
       )}
       <h1>Categoría <span className="destacar-palabra"> {data.nombre}</span>, sus cursos…</h1>
       <div>
-        {!loading && errorCursos ? (<div className="sin-resultados" role="status">
-          No se han podido cargar los cursos de la categoría.
-        </div>) : (!loading && cursos.length === 0 ? (<div className="sin-resultados">
-          Sin cursos en esta categoría
-        </div>) : '')}
+        {!loading && errorCursos && (
+          <output className="sin-resultados status-bloque">No se han podido cargar los cursos de la categoría.</output>
+        )}
+        {!loading && !errorCursos && cursos.length === 0 && (
+          <div className="sin-resultados">Sin cursos en esta categoría</div>
+        )}
 
         {cursos.map(curso => (
           <section className="listado-categorias" key={curso.id}>

@@ -159,7 +159,7 @@ export default function HeaderComponent() {
                             <li className="dropdown"><Link href="/categorias" className={pathname === "/categorias" ? "active" : undefined} onClickCapture={(e) => toggleSubmenu(e, 'cat')}><span>Categorías</span><i className="bi bi-chevron-down dropdown-indicator" aria-hidden="true"></i></Link>
                                 <ul className={subabierto.cat ? 'dropdown-active' : undefined}>
                                     {loading ? (
-                                        <li><span role="status">Cargando…</span></li>
+                                        <li><output className="status-bloque">Cargando…</output></li>
                                     ) : (
                                         <MenuCategoriaComponent data={data} />
                                     )}

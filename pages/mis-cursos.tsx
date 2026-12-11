@@ -49,13 +49,23 @@ const MisCursos: NextPage = () => {
     return (
         <div className="pagina-datos container">
             <h1>Mis cursos</h1>
-            {cargando ? (
-                <p className="sin-resultados" role="status">Cargando…</p>
-            ) : error ? (
-                <p className="sin-resultados" role="status">No se han podido cargar tus cursos.{' '}
+            {renderCuerpo()}
+        </div>
+    )
+
+    function renderCuerpo() {
+        if (cargando) {
+            return <output className="sin-resultados status-bloque">Cargando…</output>;
+        }
+        if (error) {
+            return (
+                <div className="sin-resultados">No se han podido cargar tus cursos.{' '}
                     <button type="button" className="btn btn-link p-0" onClick={() => void cargarCursos()}>Reintentar</button>
-                </p>
-            ) : cursos.length > 0 ? (
+                </div>
+            );
+        }
+        if (cursos.length > 0) {
+            return (
                 <section className="detalle-curso card">
                     {cursos.map((curso) => (
                         <div key={curso.id}>
@@ -64,11 +74,10 @@ const MisCursos: NextPage = () => {
                         </div>
                     ))}
                 </section>
-            ) : (
-                <p>No tienes cursos matriculados.</p>
-            )}
-        </div>
-    )
+            );
+        }
+        return <p>No tienes cursos matriculados.</p>;
+    }
 }
 
 export function getServerSideProps({ res }: NextRequestResponse) {

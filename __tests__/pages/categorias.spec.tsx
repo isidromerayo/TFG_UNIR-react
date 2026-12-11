@@ -58,7 +58,7 @@ describe('Categorias Page', () => {
         expect(screen.getByText('Web dev')).toBeInTheDocument();
         expect(screen.getByText('Backend')).toBeInTheDocument();
         // Check link existence (partial check)
-        expect(screen.getAllByText('ver cursos').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Ver cursos').length).toBeGreaterThan(0);
         expect(mockedLoggerError).not.toHaveBeenCalled();
     });
 

@@ -434,3 +434,9 @@ h1,
 .navbar ul .logout-enlace {
   color: rgb(107 114 128);
 }
+
+/* output (papel status implicito) en bloque dentro de sin-resultados. */
+
+.status-bloque {
+  display: block;
+}

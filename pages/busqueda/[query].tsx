@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Curso, NextPageContext, ApiError, CursoEmbedded } from '../../types';
 import { logger } from '../../utils/logger';
 
-function Busqueda({ query_string }: { query_string: string; }) {
+function Busqueda({ query_string }: Readonly<{ query_string: string }>) {
 
     const [cursos, setCursos] = useState<Curso[] | undefined>();
     const [loading, setLoading] = useState<boolean>(true);
@@ -36,21 +36,26 @@ function Busqueda({ query_string }: { query_string: string; }) {
 
     return (
         <div className="container pagina-datos">
-            {loading ? (
-                <div className="sin-resultados" role="status">Cargando…</div>
-            ) : null}
+            {loading && (
+                <output className="sin-resultados status-bloque">Cargando…</output>
+            )}
             <h1>Búsqueda de nuestros cursos: <span className="destacar-palabra">{query_string}</span></h1>
-            {!loading && error ? (<div className="sin-resultados" role="status">
-                No se ha podido completar la búsqueda.
-                <p>
-                    <Link href="/">volver al inicio</Link>
-                </p>
-            </div>) : (!loading && (!cursos || cursos.length === 0) ? (<div className="sin-resultados">
-                No hay resultados para el texto indicado, revise o refine la palabra de búsqueda…
-                <p>
-                    <Link href="/">Volver al inicio</Link>
-                </p>
-            </div>) : '')}
+            {!loading && error && (
+                <div className="sin-resultados">
+                    No se ha podido completar la búsqueda.
+                    <p>
+                        <Link href="/">Volver al inicio</Link>
+                    </p>
+                </div>
+            )}
+            {!loading && !error && (!cursos || cursos.length === 0) && (
+                <div className="sin-resultados">
+                    No hay resultados para el texto indicado, revise o refine la palabra de búsqueda…
+                    <p>
+                        <Link href="/">Volver al inicio</Link>
+                    </p>
+                </div>
+            )}
             {/* iterar */}
             {cursos ?
                 cursos.map((curso: Curso) => (
