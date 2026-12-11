@@ -42,7 +42,7 @@ describe('submenús del drawer móvil (F6)', () => {
 
   it('en móvil el click del enlace padre marca dropdown-active sin navegar', () => {
     movil(true);
-    const { container } = render(<HeaderComponent />);
+    render(<HeaderComponent />);
 
     const padre = screen.getByRole('link', { name: /categorías/i });
     fireEvent.click(padre);
@@ -53,13 +53,12 @@ describe('submenús del drawer móvil (F6)', () => {
 
   it('en escritorio el click no alterna (lo gestiona el CSS)', () => {
     movil(false);
-    const { container } = render(<HeaderComponent />);
+    render(<HeaderComponent />);
 
     const padre = screen.getByRole('link', { name: /categorías/i });
     fireEvent.click(padre);
 
     const submenu = padre.parentElement?.querySelector('ul');
     expect(submenu?.className || '').not.toContain('dropdown-active');
-    void container;
   });
 });
