@@ -3,6 +3,7 @@ describe('Navigation', () => {
       // Start from the index page
       cy.visit('http://localhost:3000/')
    
-      cy.get('h2').contains('Encuentra tu curso')
+      // F2.2: el titular del hero es el unico <h1> del home
+      cy.get('h1').contains('Encuentra tu curso')
     })
   })
