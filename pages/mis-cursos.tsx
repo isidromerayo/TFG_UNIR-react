@@ -7,16 +7,21 @@ import { logger } from '../utils/logger';
 
 const MisCursos: NextPage = () => {
     const [cursos, setCursos] = useState<Curso[]>([]);
+    const [cargando, setCargando] = useState<boolean>(true);
+    const [error, setError] = useState<boolean>(false);
 
-    useEffect(() => {
+    const cargarCursos = () => {
         const usuario: Usuario | null = getUser();
         if (!usuario?.id) {
-            return;
+            setCargando(false);
+            return Promise.resolve();
         }
 
+        setCargando(true);
+        setError(false);
         // La cabecera Authorization la añade el interceptor de utils/api.ts;
         // el 401 (sesión ausente o caducada) lo trata el interceptor de sesión
-        api.get<CursoEmbedded>(`/usuarios/${usuario.id}/cursos`).then((response) => {
+        return api.get<CursoEmbedded>(`/usuarios/${usuario.id}/cursos`).then((response) => {
             const embedded = response.data._embedded.cursos;
             if (Array.isArray(embedded)) {
                 setCursos(embedded);
@@ -25,21 +30,42 @@ const MisCursos: NextPage = () => {
             } else {
                 setCursos([]);
             }
-        }).catch((error: unknown) => {
-            const apiError = error as ApiError;
+        }).catch((err: unknown) => {
+            const apiError = err as ApiError;
             logger.error('Error al cargar los cursos matriculados:', {
                 message: apiError.message,
                 status: apiError.response?.status,
                 data: apiError.response?.data
             });
             setCursos([]);
-        });
+            setError(true);
+        }).finally(() => setCargando(false));
+    };
+
+    useEffect(() => {
+        void cargarCursos();
     }, []);
 
     return (
         <div className="pagina-datos container">
             <h1>Mis cursos</h1>
-            {cursos.length > 0 ? (
+            {renderCuerpo()}
+        </div>
+    )
+
+    function renderCuerpo() {
+        if (cargando) {
+            return <output className="sin-resultados status-bloque">Cargando…</output>;
+        }
+        if (error) {
+            return (
+                <div className="sin-resultados">No se han podido cargar tus cursos.{' '}
+                    <button type="button" className="btn btn-link p-0" onClick={() => void cargarCursos()}>Reintentar</button>
+                </div>
+            );
+        }
+        if (cursos.length > 0) {
+            return (
                 <section className="detalle-curso card">
                     {cursos.map((curso) => (
                         <div key={curso.id}>
@@ -48,11 +74,10 @@ const MisCursos: NextPage = () => {
                         </div>
                     ))}
                 </section>
-            ) : (
-                <p>No tienes cursos matriculados.</p>
-            )}
-        </div>
-    )
+            );
+        }
+        return <p>No tienes cursos matriculados.</p>;
+    }
 }
 
 export function getServerSideProps({ res }: NextRequestResponse) {

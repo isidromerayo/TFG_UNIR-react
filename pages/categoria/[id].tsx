@@ -3,16 +3,24 @@ import { useRouter } from 'next/router'
 import { useState, useEffect } from 'react'
 import { API_URL } from '../../utils'
 import api from '../../utils/api'
+import { fetchFromServer } from '../../utils/serverFetch'
 import { Categoria as CategoriaType, Curso, NextPageContext, ApiError, CursoEmbedded } from '../../types'
 import { logger } from '../../utils/logger'
+import { formateaMoneda } from '../../utils/format'
 
-function Categoria({ data }: { data: CategoriaType }) {
+function Categoria({ data, error = false }: Readonly<{ data?: CategoriaType | null, error?: boolean }>) {
 
   const router = useRouter()
   const [cursos, setCursos] = useState<Curso[]>([])
   const [loading, setLoading] = useState<boolean>(true)
+  // F6: el fallo de red no debe presentarse como "Sin cursos en esta categoría"
+  const [errorCursos, setErrorCursos] = useState<boolean>(false)
 
   useEffect(() => {
+    if (!data) {
+      setLoading(false)
+      return
+    }
     const fetchData = async (categoria_id: number) => {
       try {
         const response = await api.get<Partial<CursoEmbedded>>(`${API_URL}/categorias/${categoria_id}/cursos`)
@@ -25,22 +33,37 @@ function Categoria({ data }: { data: CategoriaType }) {
           status: apiError.response?.status
         })
         setCursos([])
+        setErrorCursos(true)
       } finally {
         setLoading(false)
       }
     }
     void fetchData(data.id)
-  }, [data.id, router.isReady])
-  return loading ? (
-    <div>...Data Loading.....</div>
-  ) : (
+  }, [data, router.isReady])
+
+  if (error || !data) {
+    return (
+      <div className="container pagina-datos">
+        <h1>Categoría no disponible</h1>
+        <p className="sin-resultados">No se ha podido cargar la categoría. <Link href="/categorias">Volver a categorías</Link></p>
+      </div>
+    )
+  }
+
+  return (
 
     <div className="container pagina-datos">
-      <h1>Categoria <span className="destacar-palabra"> {data.nombre}</span>, sus cursos...</h1>
+      {loading && (
+        <output className="sin-resultados status-bloque">Cargando…</output>
+      )}
+      <h1>Categoría <span className="destacar-palabra"> {data.nombre}</span>, sus cursos…</h1>
       <div>
-        {cursos.length === 0 ? (<div className="sin-resultados">
-          Sin cursos en esta categoría
-        </div>) : ''}
+        {!loading && errorCursos && (
+          <output className="sin-resultados status-bloque">No se han podido cargar los cursos de la categoría.</output>
+        )}
+        {!loading && !errorCursos && cursos.length === 0 && (
+          <div className="sin-resultados">Sin cursos en esta categoría</div>
+        )}
 
         {cursos.map(curso => (
           <section className="listado-categorias" key={curso.id}>
@@ -48,11 +71,11 @@ function Categoria({ data }: { data: CategoriaType }) {
               <h2> {curso.titulo} </h2>
             </div>
             <div>
-              Valoración media:  {curso.valoracionMedia} / precio: {curso.precio}
+              Valoración media: {curso.valoracionMedia} / precio: {formateaMoneda(curso.precio)}
             </div>
             <div>
-              <Link href={`/curso/${curso.id}`}><span>detalle del curso</span><i
-                className="bi bi-arrow-right"></i></Link>
+              <Link href={`/curso/${curso.id}`}><span>Detalle del curso</span><i
+                className="bi bi-arrow-right" aria-hidden="true"></i></Link>
             </div>
           </section>
         ))}
@@ -68,8 +91,14 @@ export async function getServerSideProps({ query }: NextPageContext) {
   if (!query.id || Number.isNaN(categoria_id)) {
     return { notFound: true };
   }
-  const res = await fetch(`${API_URL}/categorias/${categoria_id}`)
-  const data = await res.json()
+  const { data, notFound, error } = await fetchFromServer<CategoriaType>(`${API_URL}/categorias/${categoria_id}`)
+  if (notFound) {
+    return { notFound: true };
+  }
+  // Fallo de red/5xx: props de error distinguibles del 404 (D4).
+  if (error || !data) {
+    return { props: { data: null, error: true } };
+  }
 
   // Pass data to the page via props
   return { props: { data } }

@@ -1,17 +1,22 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { API_URL } from '../../utils';
 import type { Curso } from '../../types';
 import { CartItem } from '../../types';
 import Swal from 'sweetalert2';
 import { useCartStore } from '../../store/useCartStore';
 import { logger } from '../../utils/logger';
+import { formateaMoneda, formateaFecha } from '../../utils/format';
 
 export default function CursoPage() {
   const router = useRouter();
   const { id } = router.query;
   const [data, setData] = useState<Curso | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  // Fallo de red/5xx distinguible del 404 (F1.12): sin esto, cualquier error
+  // de backend se mostraba como "Curso no encontrado".
+  const [error, setError] = useState<boolean>(false);
   const addToCart = useCartStore(state => state.addToCart);
 
   useEffect(() => {
@@ -23,9 +28,12 @@ export default function CursoPage() {
           if (res.ok) {
             const cursoData = await res.json();
             setData(cursoData);
+          } else if (res.status !== 404) {
+            setError(true);
           }
-        } catch (error) {
-          logger.error('Error fetching curso:', error);
+        } catch (error_) {
+          logger.error('Error fetching curso:', error_);
+          setError(true);
         } finally {
           setLoading(false);
         }
@@ -54,11 +62,30 @@ export default function CursoPage() {
   };
 
   if (loading) {
-    return <div>...Data Loading.....</div>;
+    return (
+      <div className="container pagina-datos">
+        <output className="sin-resultados status-bloque">Cargando…</output>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container pagina-datos">
+        <h1>Curso no disponible</h1>
+        <p>No se pudo cargar el curso. Inténtelo de nuevo más tarde.</p>
+        <Link href="/">Volver al inicio</Link>
+      </div>
+    );
   }
 
   if (!data) {
-    return <div>Curso no encontrado</div>;
+    return (
+      <div className="container pagina-datos">
+        <h1>Curso no encontrado</h1>
+        <Link href="/">Volver al inicio</Link>
+      </div>
+    );
   }
 
   return (
@@ -67,16 +94,16 @@ export default function CursoPage() {
       <section className="detalle-curso">
         <p>{data.descripcion}</p>
         <p className="description">Valoración: <b>{data.valoracionMedia}/5</b></p>
-        <p className="description">Precio {data.precio}</p>
+        <p className="description">Precio {formateaMoneda(data.precio)}</p>
         <p className="descripcion">
-          Creado: {data.fechaCreacion} / actualizado: {data.fechaActualizacion}
+          Creado: {formateaFecha(data.fechaCreacion)} / actualizado: {formateaFecha(data.fechaActualizacion)}
         </p>
         {data.instructor && (
           <p className="info-instructor">
             Profesor/a <span>
               {data.instructor.nombre} {data.instructor.apellidos}
             </span>
-            {data.instructor.descripcion && ` "${data.instructor.descripcion}"`}
+            {data.instructor.descripcion && ` “${data.instructor.descripcion}”`}
           </p>
         )}
         <p>

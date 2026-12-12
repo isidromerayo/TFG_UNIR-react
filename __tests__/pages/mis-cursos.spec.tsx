@@ -89,15 +89,26 @@ describe('MisCursos Page', () => {
             expect(mockApiGet).toHaveBeenCalledWith('/usuarios/1/cursos');
         });
 
-        it('muestra el mensaje si la petición falla', async () => {
+        it('distingue el fallo de carga del vacio y ofrece reintentar (F6)', async () => {
             (getUser as jest.Mock).mockReturnValue(mockUser);
-            mockApiGet.mockRejectedValue({ message: 'error', response: { status: 404, data: {} } });
+            mockApiGet.mockRejectedValue({ message: 'error', response: { status: 503, data: {} } });
 
             render(<MisCursos />);
 
             await waitFor(() => {
-                expect(screen.getByText('No tienes cursos matriculados.')).toBeInTheDocument();
+                expect(screen.getByText(/No se han podido cargar tus cursos/)).toBeInTheDocument();
             });
+            expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+            expect(screen.queryByText('No tienes cursos matriculados.')).not.toBeInTheDocument();
+        });
+
+        it('anuncia la carga con role=status (F6)', () => {
+            (getUser as jest.Mock).mockReturnValue(mockUser);
+            mockApiGet.mockReturnValue(new Promise(() => { }));
+
+            render(<MisCursos />);
+
+            expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
         });
 
         it('no pide cursos si no hay usuario', () => {

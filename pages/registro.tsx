@@ -1,4 +1,5 @@
 import { NextPage } from 'next'
+import { useEffect } from 'react'
 import { API_URL } from '../utils/constants'
 import api from '../utils/api'
 import Swal from 'sweetalert2'
@@ -33,9 +34,21 @@ const Registro: NextPage = () => {
 
   })
 
-  const { register, reset, handleSubmit, formState: { errors } } = useForm({
+  const { register, reset, handleSubmit, formState: { errors, isSubmitting, isDirty } } = useForm({
     resolver: yupResolver(schemaForm)
   });
+
+  // F3.6 (4.6): avisar al navegar/salir con datos sin guardar
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [isDirty]);
 
   const onRegister: SubmitHandler<Inputs> = async (data) => {
     try {
@@ -52,7 +65,8 @@ const Registro: NextPage = () => {
         text: 'Se ha registrado su usuario correctamente, recibirá un correo para confirmar el alta',
         icon: 'success'
       });
-      router.push('/acceso');
+      reset(); // tras el alta los campos dejan de estar "sucios" (guard beforeunload)
+      void router.push('/acceso');
     } catch (error) {
       const apiError = error as ApiError;
       logger.error('Error en registro:', apiError);
@@ -89,29 +103,32 @@ const Registro: NextPage = () => {
             <div className="col-md-6 form-group">
               <label htmlFor="nombre" className="label">Nombre (*)</label>
               <input type="text" id="nombre" className="form-control" {...register("nombre")}
-                placeholder="indique su nombre" />
-              <span className="error-form">{errors.nombre?.message}</span>
+                autoComplete="given-name" aria-describedby="nombre-error"
+ />
+              <span className="error-form" id="nombre-error" role="alert">{errors.nombre?.message}</span>
             </div>
             <div className="col-md-8 form-group">
               <label htmlFor="apellidos" className="label">Apellidos (*)</label>
               <input type="text" id="apellidos" className="form-control"  {...register("apellidos")}
-                placeholder="indique sus apellidos" />
-              <span className="error-form">{errors.apellidos?.message}</span>
+                autoComplete="family-name" aria-describedby="apellidos-error"
+ />
+              <span className="error-form" id="apellidos-error" role="alert">{errors.apellidos?.message}</span>
 
             </div>
             <div className="col-md-8 form-group">
               <label htmlFor="email" className="label">Correo electrónico (*)</label>
               <input type="email" id="email" className="form-control"  {...register("email")}
-                placeholder="indique su correo electrónico" />
-              <span className="error-form">{errors.email?.message}</span>
+                autoComplete="email" spellCheck={false} aria-describedby="email-error"
+placeholder="ej. nombre.apellido@ejemplo.es" />
+              <span className="error-form" id="email-error" role="alert">{errors.email?.message}</span>
 
             </div>
             <div className="col-md-6 form-group">
               <label htmlFor="pass" className="label">Contraseña (*)</label>
               <input type="password" id="pass" className="form-control"  {...register("password")}
-                placeholder="indique su contraseña" autoComplete="new-password" aria-describedby="pass-hint" />
+autoComplete="new-password" aria-describedby="pass-hint pass-error" />
               <small id="pass-hint" className="form-text text-muted">{PASSWORD_LENGTH_HINT}</small>
-              <span className="error-form">{errors.password?.message}</span>
+              <span className="error-form" id="pass-error" role="alert">{errors.password?.message}</span>
 
 
             </div>
@@ -119,7 +136,10 @@ const Registro: NextPage = () => {
               (*) campos obligatorios
             </div>
             <div className="text-center signup-form-button">
-              <button type="submit" className="btn btn-primary">Registrar</button>
+              {/* F3.3: bloqueo solo durante la peticion, con spinner */}
+              <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                {isSubmitting && <span className="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>}Registrar
+              </button>
               <button type="button" className="btn btn-warning borrar-form"
                onClick={() => reset()}>Borrar</button>
             </div>

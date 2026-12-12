@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { NextPage } from 'next'
 import { useCartStore } from '../store/useCartStore';
 import { getToken } from '../services/session';
@@ -6,11 +5,9 @@ import Swal from 'sweetalert2';
 import { useRouter } from 'next/router';
 import { CartItem } from '../types';
 import { logger } from '../utils/logger';
+import { formateaMoneda } from '../utils/format';
 
 const Carrito: NextPage = () => {
-
-    const [cartState, setCartState] = useState<CartItem[]>([])
-    const [loading, setLoading] = useState<boolean>(true);
 
     const router = useRouter()
     
@@ -19,26 +16,35 @@ const Carrito: NextPage = () => {
     const removeFromCart = useCartStore(state => state.removeFromCart)
     const removeAllFromCart = useCartStore(state => state.clearCart)
 
-    useEffect(() => {
-        setCartState(cart)
-        setLoading(false)
-       }, [cart])
 
-       const deleteCursoCarrito = (product: CartItem):void => {
-            removeFromCart(product)
+
+       // F2.12 (M8): la baja se confirma antes de mutar el store.
+       const deleteCursoCarrito = (product: CartItem): Promise<unknown> => {
+            return Swal.fire({
+                title: `¿Quitar \u201C${product.titulo}\u201D del carrito?`,
+                showCancelButton: true,
+                confirmButtonText: 'Quitar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    removeFromCart(product)
+                }
+            }).catch((error) => {
+                logger.error('Error al quitar del carrito:', error)
+            });
        }
 
        const realizarCompra = ():void =>{
             if (getToken()) {
             Swal.fire({
-                title: '¿Estas seguro de realizar la compra?',
+                title: '¿Estás seguro de realizar la compra?',
                 text: "No se puede deshacer",
                 showCancelButton: true
               }).then((result) => {
                 if (result.isConfirmed) {
                   logger.debug("inicio de transacción de compra")
                   removeAllFromCart();
-                  router.push("/mis-cursos");
+                  void router.push("/mis-cursos");
                   Swal.fire('Compra','Procesada la compra correctamente');
                 }
               }).catch((error) => {
@@ -47,30 +53,29 @@ const Carrito: NextPage = () => {
           }
           else {
             Swal.fire({ title: 'Debe tener iniciada sesión para comprar' })
-            router.push("/acceso");
+            void router.push("/acceso");
           }
 
        }
 
-       return loading ? (
-        <div>...Data Loading.....</div>
-      ) : (
+       return (
             <div className="pagina-datos container">
+
                 <h1>Carrito</h1>
                 <section className="detalle-curso">
-                {cartState.length === 0 ?
+                {cart.length === 0 ?
                 <div className="sin-resultados">No hay productos en el carrito</div>
                 :
                 (    
             <div>
             <h2>Cursos a comprar</h2>
             <ul>
-            {cartState.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {product.precio} 
-            <button type="button" className="btn btn-warning borrar-curso-carrito" onClick={ () => deleteCursoCarrito(product)}>borrar</button></li>))}
+            {cart.map(product => (<li key={product.id} className='curso-carrito'> {product.titulo} - {formateaMoneda(product.precio)} 
+            <button type="button" className="btn btn-warning borrar-curso-carrito" aria-label={`Quitar del carrito ${product.titulo}`} onClick={ () => void deleteCursoCarrito(product)}>Quitar</button></li>))}
             </ul>
-        <div className="total-carrito">Total: <span className="destacar-info">{ totalCompra }</span></div>
+        <div className="total-carrito">Total: <span className="destacar-info">{ formateaMoneda(totalCompra) }</span></div>
         <div className="boton-comprar">
-          <button type="button" className="btn btn-primary" onClick={realizarCompra}>comprar</button>
+          <button type="button" className="btn btn-primary" onClick={realizarCompra}>Finalizar compra</button>
 
         </div>
       </div>

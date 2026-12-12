@@ -1,7 +1,18 @@
 import { describe, it, expect, beforeEach } from '@jest/globals';
+import { render, screen } from '@testing-library/react';
 
 // Mock global fetch
 global.fetch = jest.fn();
+
+jest.mock('next/link', () => {
+  return ({ href, children }: any) => <a href={href}>{children}</a>;
+});
+
+const okJson = (data: unknown) => ({
+  ok: true,
+  status: 200,
+  json: () => Promise.resolve(data)
+});
 
 describe('Valoracion Page', () => {
   beforeEach(() => {
@@ -30,9 +41,9 @@ describe('Valoracion Page', () => {
     const mockAlumno = { id: 1, nombre: 'Test', apellidos: 'User' };
 
     (global.fetch as jest.Mock)
-      .mockResolvedValueOnce({ json: () => Promise.resolve(mockValoracion) })
-      .mockResolvedValueOnce({ json: () => Promise.resolve(mockCurso) })
-      .mockResolvedValueOnce({ json: () => Promise.resolve(mockAlumno) });
+      .mockResolvedValueOnce(okJson(mockValoracion))
+      .mockResolvedValueOnce(okJson(mockCurso))
+      .mockResolvedValueOnce(okJson(mockAlumno));
 
     const { getServerSideProps } = await import('../../pages/valoracion/[id]');
     
@@ -46,5 +57,50 @@ describe('Valoracion Page', () => {
         } 
       } 
     });
+  });
+
+  it('getServerSideProps debe retornar notFound si el backend responde 404 (F1.9)', async () => {
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({ ok: false, status: 404, json: () => Promise.resolve({}) })
+      .mockResolvedValueOnce({ ok: false, status: 404, json: () => Promise.resolve({}) })
+      .mockResolvedValueOnce({ ok: false, status: 404, json: () => Promise.resolve({}) });
+
+    const { getServerSideProps } = await import('../../pages/valoracion/[id]');
+
+    const result = await getServerSideProps({ query: { id: '1' } } as any);
+    expect(result).toEqual({ notFound: true });
+  });
+
+  it('getServerSideProps debe retornar props de error ante 5xx sin propagar el payload (F1.9)', async () => {
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce(okJson({ id: 1, puntuacion: 5 }))
+      .mockResolvedValueOnce({ ok: false, status: 503, json: () => Promise.resolve({ error: 'boom' }) })
+      .mockResolvedValueOnce(okJson({ id: 1 }));
+
+    const { getServerSideProps } = await import('../../pages/valoracion/[id]');
+
+    const result = await getServerSideProps({ query: { id: '1' } } as any);
+    expect(result).toEqual({ props: { data: null, error: true } });
+  });
+
+  it('getServerSideProps debe retornar props de error ante fallo de red (F1.9)', async () => {
+    (global.fetch as jest.Mock)
+      .mockRejectedValueOnce(new Error('ECONNREFUSED'))
+      .mockRejectedValueOnce(new Error('ECONNREFUSED'))
+      .mockRejectedValueOnce(new Error('ECONNREFUSED'));
+
+    const { getServerSideProps } = await import('../../pages/valoracion/[id]');
+
+    const result = await getServerSideProps({ query: { id: '1' } } as any);
+    expect(result).toEqual({ props: { data: null, error: true } });
+  });
+
+  it('la página con props de error renderiza bloque de fallo con enlace (F1.9)', async () => {
+    const ValoracionPage = (await import('../../pages/valoracion/[id]')).default;
+
+    render(<ValoracionPage data={null} error={true} />);
+
+    expect(screen.getByText(/No se ha podido cargar la opinión/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toBeInTheDocument();
   });
 });

@@ -9,10 +9,6 @@
   background-color: aliceblue;
 }
 
-.icono-carrito {
-  font-size: 64px;
-}
-
 .pagina-datos {
   margin-top: 10em;
   margin-bottom: 2em;
@@ -92,11 +88,6 @@
   padding: 0.5em 1em;
   border-radius: 5px;
 }
-.pagina-datos {
-  margin-top: 10em;
-  margin-bottom: 2em;
-}
-
 .error-form {
   color: red;
   font-weight: bold;
@@ -183,4 +174,269 @@ background: #0d6efd;
   font-size: 1.1em; 
   font-weight: bold;
   padding-bottom: 0.25em;
+}
+
+/* -----------------------------------------------------------------
+# Capa propia WIG (docs/plans/2026-12-07): overrides sobre el CSS
+# vendido de styles/main.css, que no se edita. Cada bloque indica la
+# regla vendida que compensa.
+ ------------------------------------------------------------ */
+
+/* F2.7 - La plantilla no define skip-link; oculto hasta recibir foco. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  z-index: 99999;
+  padding: 0.5em 1em;
+  background: rgb(255 255 255);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 0 0 4px;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* F2.7 - Compensa el .fixed-top vendido: el destino del skip-link
+   no debe quedar oculto bajo la barra superior. */
+#main {
+  scroll-margin-top: 90px;
+}
+
+/* F2.6 - El vendido (~styles/main.css:411 y :423) abre los submenús de
+   escritorio solo con :hover; se añade el equivalente por foco. */
+@media (width >= 1280px) {
+  .navbar .dropdown:focus-within > ul {
+    opacity: 1;
+    top: 100%;
+    visibility: visible;
+  }
+
+  .navbar .dropdown .dropdown:focus-within > ul {
+    opacity: 1;
+    top: 0;
+    left: 100%;
+    visibility: visible;
+  }
+}
+
+/* F2.1 - El toggle móvil pasa a <button>; se anulan los estilos de
+   formulario del UA conservando el posicionamiento vendido. */
+.mobile-nav-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+}
+
+/* F2.9 - Logout como <button> con la tipografía de los enlaces de menú. */
+.navbar ul .logout-enlace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 20px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(145 149 160);
+  text-align: left;
+}
+
+.navbar ul .logout-enlace:hover,
+.navbar ul .logout-enlace:focus {
+  color: var(--color-primary);
+}
+
+/* F3.11 - El vendido (~styles/main.css:1753) hace outline:none en el foco
+   del buscador del hero sin reemplazo; se devuelve solo para teclado. */
+.hero form .form-control:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* F2.10 - El rojo plano no pasa 4.5:1 sobre fondo claro y señalaba el
+   error solo por color. */
+.error-form {
+  color: rgb(179 38 30);
+  font-weight: bold;
+}
+
+/* F6: el marcador solo cuando hay mensaje (los spans role=alert se
+   renderizan vacios sin errores y mostraban un "!" huerfano). */
+.error-form:not(:empty)::before {
+  content: "! ";
+  font-weight: 700;
+}
+
+/* F2.2 El vendido colorea el titulo del logo con .header .logo h1
+   (styles/main.css:302); al pasar a <span> se hereda su estilo para
+   no perder contraste sobre el header. */
+.header .logo .logo-text {
+  font-size: 30px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-default);
+  font-family: var(--font-primary);
+}
+
+/* F4 (M6): cifras tabulares en la columna de importes del carrito. */
+.curso-carrito,
+.total-carrito {
+  font-variant-numeric: tabular-nums;
+}
+
+/* -----------------------------------------------------------------
+# F5 (WIG) — tema, motion, tactil, UGC y fuentes (capa propia)
+ ------------------------------------------------------------ */
+
+/* F5.1 - La app es solo tema claro: los controles nativos (scrollbars,
+   inputs, date-pickers) deben pintarse en claro. */
+:root {
+  color-scheme: light;
+}
+
+/* F5.3 - prefers-reduced-motion: el vendido tiene transiciones de color
+   (preloader, scroll-top, hovers) y keyframes del template. */
+/* stylelint-disable declaration-no-important -- el blanket es deliberado: gana
+   sobre los selectores del vendido sin reescribirlos (politica no-tocar-vendor) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* stylelint-enable declaration-no-important */
+
+/* F5.4 - Tactil: sin doble-tap-zoom ni flash de toque; safe-area en
+   header/footer full-bleed. */
+button,
+a,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header,
+.footer {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* F5.4 - Scroll anidado: panel movil del navbar (el modal es de
+   SweetAlert2, que gestiona su propio overscroll). */
+.navbar ul {
+  overscroll-behavior: contain;
+}
+
+/* F5.10 - El vendido all.min.css declara font-display: block (10x) y
+   deja el hueco en blanco hasta cargar los iconos; se re-declaran las
+   mismas familias con swap (mismos src locales). */
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/assets/vendor/fontawesome-free/webfonts/fa-solid-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/vendor/fontawesome-free/webfonts/fa-brands-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/vendor/fontawesome-free/webfonts/fa-regular-400.woff2") format("woff2");
+}
+
+/* F5.9 (M15) - UGC: titulos/descripciones/valoraciones largos no deben
+   romper las cards. */
+.service-item,
+.listado-categorias,
+.curso-carrito,
+.ugc-bloque {
+  min-width: 0;
+}
+
+.service-item > div {
+  min-width: 0;
+}
+
+.service-item h3,
+.listado-categorias h2,
+.curso-carrito {
+  overflow-wrap: anywhere;
+}
+
+.service-item .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* -----------------------------------------------------------------
+# F6 (re-auditoria WIG)
+ ------------------------------------------------------------ */
+
+/* F6 - bootstrap-icons (la fuente realmente usada por los iconos bi)
+   se sirve con font-display: block; se re-declara con swap. */
+@font-face {
+  font-family: bootstrap-icons;
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2") format("woff2");
+}
+
+/* F6 - UGC restante: comentarios de valoracion y encabezados con
+   contenido dinamico (nombre de curso/categoria/query) no deben
+   desbordar el contenedor. */
+.info-comentario {
+  overflow-wrap: anywhere;
+}
+
+h1,
+.destacar-palabra {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* F6 - contraste AA del boton de logout (~4.6:1 sobre blanco). */
+.navbar ul .logout-enlace {
+  color: rgb(107 114 128);
+}
+
+/* output (papel status implicito) en bloque dentro de sin-resultados. */
+
+.status-bloque {
+  display: block;
 }

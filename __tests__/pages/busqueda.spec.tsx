@@ -67,7 +67,7 @@ describe('Busqueda Page (componente)', () => {
 
     render(<Busqueda query_string="react" />);
 
-    expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
   });
 
   it('renderiza los cursos cuando la búsqueda tiene resultados', async () => {
@@ -80,7 +80,7 @@ describe('Busqueda Page (componente)', () => {
     await waitFor(() => {
         expect(screen.getByText('React moderno')).toBeInTheDocument();
     });
-    expect(screen.getByText('detalle del curso')).toBeInTheDocument();
+    expect(screen.getByText('Detalle del curso')).toBeInTheDocument();
     expect(mockedLoggerError).not.toHaveBeenCalled();
   });
 
@@ -95,14 +95,15 @@ describe('Busqueda Page (componente)', () => {
     expect(mockedLoggerError).not.toHaveBeenCalled();
   });
 
-  it('muestra sin resultados y registra el error si la petición rechaza', async () => {
+  it('distingue el fallo de red del sin resultados (F6)', async () => {
     mockedApiGet.mockRejectedValue({ message: 'boom', response: { status: 500 } });
 
     render(<Busqueda query_string="react" />);
 
     await waitFor(() => {
-        expect(screen.getByText(/No hay resultados para el texto indicado/)).toBeInTheDocument();
+        expect(screen.getByText(/No se ha podido completar la búsqueda/)).toBeInTheDocument();
     });
+    expect(screen.getByRole('link', { name: /volver al inicio/i })).toBeInTheDocument();
     expect(mockedLoggerError).toHaveBeenCalledWith(
         'Error al buscar cursos:',
         expect.objectContaining({ message: 'boom', status: 500 })

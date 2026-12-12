@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { NextPage } from 'next'
 import { getToken, getUser } from '../services'
 import { Usuario, NextRequestResponse } from '../types'
@@ -23,7 +24,13 @@ const MisDatos: NextPage = () => {
             <div>{usuario.username}</div>
           </section>
         </div>
-        : ''}
+        : <div className="pagina-datos container">
+          <h1>Mis datos</h1>
+          <section className="detalle-curso card">
+            <p>No has iniciado sesión.</p>
+            <Link href="/acceso">Accede a tu cuenta para ver tus datos</Link>
+          </section>
+        </div>}
     </>
   )
 }
