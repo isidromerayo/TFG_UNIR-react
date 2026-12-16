@@ -55,6 +55,8 @@ const customJestConfig = {
   },
   // Add test result processor for better CI integration
   testResultsProcessor: 'jest-sonar-reporter',
+  // Helpers compartidos de test (no son suites)
+  testPathIgnorePatterns: ['/__tests__/support/'],
   // Coverage path ignore patterns
   coveragePathIgnorePatterns: [
     '/node_modules/',
