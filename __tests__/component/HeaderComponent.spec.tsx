@@ -6,50 +6,13 @@ import { getToken } from "../../services";
 
 const mockPush = jest.fn();
 
-jest.mock("next/router", () => ({
-  useRouter: () => ({
-    route: "/",
-    push: mockPush,
-    query: {},
-    pathname: "/",
-    asPath: "/",
-  }),
-}));
-
-jest.mock("next/link", () => {
-  return ({ href, children, ...rest }: any) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  );
-});
-
-jest.mock("next/image", () => {
-  // eslint-disable-next-line @next/next/no-img-element
-  return ({ alt, ...rest }: any) => <img alt={alt} {...rest} />;
-});
-
-jest.mock("../../utils/logger", () => ({
-  logger: {
-    log: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn(),
-    debug: jest.fn(),
-  },
-}));
-
-jest.mock("../../utils/api", () => ({
-  __esModule: true,
-  default: {
-    get: jest.fn(),
-  },
-}));
-
-jest.mock("../../services", () => ({
-  getToken: jest.fn(),
-  removeToken: jest.fn(),
-  removeUser: jest.fn(),
-}));
+jest.mock("next/router", () => require("../support/mocks").mockNextRouter(() => ({ push: mockPush })));
+jest.mock("next/link", () => require("../support/mocks").mockNextLink());
+jest.mock("next/image", () => require("../support/mocks").mockNextImage());
+jest.mock("../../utils/logger", () => require("../support/mocks").mockLogger());
+jest.mock("../../utils/api", () => require("../support/mocks").mockApi());
+jest.mock("../../services", () => require("../support/mocks").mockServices());
+jest.mock("sweetalert2", () => require("../support/mocks").mockSwal());
 
 jest.mock("../../components/MenuCategoriaComponent", () => {
   return ({ data }: any) => (
@@ -60,13 +23,6 @@ jest.mock("../../components/MenuCategoriaComponent", () => {
     </>
   );
 });
-
-jest.mock("sweetalert2", () => ({
-  __esModule: true,
-  default: {
-    fire: jest.fn().mockResolvedValue(undefined),
-  },
-}));
 
 describe("HeaderComponent", () => {
   beforeEach(() => {
@@ -286,6 +242,26 @@ describe("HeaderComponent", () => {
     });
 
     expect(logger.warn).toHaveBeenCalled();
+  });
+
+  it("debe registrar el error si falla la confirmación de logout", async () => {
+    const api = (await import("../../utils/api")).default as any;
+    api.get.mockResolvedValue({ data: { _embedded: { categorias: [] } } });
+    const services = (await import("../../services")) as any;
+    services.getToken.mockReturnValue("token");
+    const Swal = (await import("sweetalert2")).default as any;
+    Swal.fire.mockRejectedValueOnce(new Error("fallo de confirmación"));
+    const { logger } = (await import("../../utils/logger")) as any;
+
+    render(<HeaderComponent />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Desconectar/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Desconectar/i }));
+
+    await waitFor(() => {
+      expect(logger.error).toHaveBeenCalledWith("Error al cerrar sesión:", expect.any(Error));
+    });
   });
 
   it("debe manejar error 404 mostrando mensaje de no se encontraron categorías", async () => {

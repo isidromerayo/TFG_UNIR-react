@@ -1,4 +1,5 @@
 import HeaderComponent from '../../components/HeaderComponent'
+import { stubCategorias, iniciarSesionFalsa } from '../support/component-stubs'
 
 describe('HeaderComponent', () => {
   beforeEach(() => {
@@ -19,14 +20,7 @@ describe('HeaderComponent', () => {
   context('Loading State', () => {
     it('should show loading message initially', () => {
       // Intercept API call with delay to see loading state
-      cy.intercept('GET', '**/categorias*', {
-        delay: 500,
-        body: {
-          _embedded: {
-            categorias: []
-          }
-        }
-      }).as('getCategorias')
+      stubCategorias({ delay: 500 })
 
       cy.mount(<HeaderComponent />)
       
@@ -45,8 +39,7 @@ describe('HeaderComponent', () => {
   context('Basic Rendering', () => {
     beforeEach(() => {
       // Mock successful API response
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
+      stubCategorias({
         body: {
           _embedded: {
             categorias: [
@@ -58,7 +51,7 @@ describe('HeaderComponent', () => {
             ]
           }
         }
-      }).as('getCategorias')
+      })
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -107,18 +100,8 @@ describe('HeaderComponent', () => {
   context('Authenticated User State', () => {
     beforeEach(() => {
       // Set token in localStorage to simulate authenticated user
-      cy.window().then((win) => {
-        win.localStorage.setItem('token', 'fake-jwt-token')
-      })
-
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: {
-          _embedded: {
-            categorias: []
-          }
-        }
-      }).as('getCategorias')
+      iniciarSesionFalsa()
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -144,10 +127,7 @@ describe('HeaderComponent', () => {
   context('API Error Handling', () => {
     it('should handle API errors gracefully', () => {
       // Mock API error
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 500,
-        body: { message: 'Internal Server Error' }
-      }).as('getCategorias')
+      stubCategorias({ statusCode: 500, body: { message: 'Internal Server Error' } })
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -158,14 +138,7 @@ describe('HeaderComponent', () => {
     })
 
     it('should handle empty categories response', () => {
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: {
-          _embedded: {
-            categorias: []
-          }
-        }
-      }).as('getCategorias')
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -178,10 +151,7 @@ describe('HeaderComponent', () => {
 
   context('Mobile Navigation Elements', () => {
     beforeEach(() => {
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: { _embedded: { categorias: [] } }
-      }).as('getCategorias')
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -217,10 +187,7 @@ describe('HeaderComponent', () => {
 
   context('Accessibility Features', () => {
     beforeEach(() => {
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: { _embedded: { categorias: [] } }
-      }).as('getCategorias')
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -253,14 +220,8 @@ describe('HeaderComponent', () => {
   context('Logout Functionality', () => {
     it('should have logout link when authenticated', () => {
       // Set up authenticated state
-      cy.window().then((win) => {
-        win.localStorage.setItem('token', 'fake-jwt-token')
-      })
-
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: { _embedded: { categorias: [] } }
-      }).as('getCategorias')
+      iniciarSesionFalsa()
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
