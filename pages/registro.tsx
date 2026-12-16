@@ -9,17 +9,9 @@ import * as Yup from "yup";
 import { useRouter } from 'next/router';
 import { logger } from '../utils/logger';
 import { ApiError } from '../types';
-import {
-  PASSWORD_LENGTH_HINT,
-  passwordSchema,
-} from '../utils/passwordPolicy';
-
-interface Inputs {
-  nombre: string,
-  apellidos: string,
-  email: string,
-  password: string,
-};
+import { passwordSchema } from '../utils/passwordPolicy';
+import { useCambiosPendientes } from '../utils/useCambiosPendientes';
+import FormularioRegistro, { RegistroInputs } from '../components/registro/FormularioRegistro';
 
 const Registro: NextPage = () => {
 
@@ -33,11 +25,14 @@ const Registro: NextPage = () => {
 
   })
 
-  const { register, reset, handleSubmit, formState: { errors } } = useForm({
+  const { register, reset, handleSubmit, formState: { errors, isSubmitting, isDirty } } = useForm<RegistroInputs>({
     resolver: yupResolver(schemaForm)
   });
 
-  const onRegister: SubmitHandler<Inputs> = async (data) => {
+  // F3.6 (4.6): avisar al navegar/salir con datos sin guardar
+  useCambiosPendientes(isDirty);
+
+  const onRegister: SubmitHandler<RegistroInputs> = async (data) => {
     try {
       // Add estado field for new users
       const userData = {
@@ -52,7 +47,8 @@ const Registro: NextPage = () => {
         text: 'Se ha registrado su usuario correctamente, recibirá un correo para confirmar el alta',
         icon: 'success'
       });
-      router.push('/acceso');
+      reset(); // tras el alta los campos dejan de estar "sucios" (guard beforeunload)
+      void router.push('/acceso');
     } catch (error) {
       const apiError = error as ApiError;
       logger.error('Error en registro:', apiError);
@@ -83,50 +79,13 @@ const Registro: NextPage = () => {
   return (
     <div className="container pagina-datos">
       <div className="col-lg-8">
-        <form name="registro" className="signup-form" onSubmit={handleSubmit(onRegister)}>
-          <h1 className="title">Registro de usuario</h1>
-          <div className="row">
-            <div className="col-md-6 form-group">
-              <label htmlFor="nombre" className="label">Nombre (*)</label>
-              <input type="text" id="nombre" className="form-control" {...register("nombre")}
-                placeholder="indique su nombre" />
-              <span className="error-form">{errors.nombre?.message}</span>
-            </div>
-            <div className="col-md-8 form-group">
-              <label htmlFor="apellidos" className="label">Apellidos (*)</label>
-              <input type="text" id="apellidos" className="form-control"  {...register("apellidos")}
-                placeholder="indique sus apellidos" />
-              <span className="error-form">{errors.apellidos?.message}</span>
-
-            </div>
-            <div className="col-md-8 form-group">
-              <label htmlFor="email" className="label">Correo electrónico (*)</label>
-              <input type="email" id="email" className="form-control"  {...register("email")}
-                placeholder="indique su correo electrónico" />
-              <span className="error-form">{errors.email?.message}</span>
-
-            </div>
-            <div className="col-md-6 form-group">
-              <label htmlFor="pass" className="label">Contraseña (*)</label>
-              <input type="password" id="pass" className="form-control"  {...register("password")}
-                placeholder="indique su contraseña" autoComplete="new-password" aria-describedby="pass-hint" />
-              <small id="pass-hint" className="form-text text-muted">{PASSWORD_LENGTH_HINT}</small>
-              <span className="error-form">{errors.password?.message}</span>
-
-
-            </div>
-            <div className="col-md-8 form-group info-form">
-              (*) campos obligatorios
-            </div>
-            <div className="text-center signup-form-button">
-              <button type="submit" className="btn btn-primary">Registrar</button>
-              <button type="button" className="btn btn-warning borrar-form"
-               onClick={() => reset()}>Borrar</button>
-            </div>
-
-          </div>
-
-        </form>
+        <FormularioRegistro
+          register={register}
+          errors={errors}
+          isSubmitting={isSubmitting}
+          onSubmit={handleSubmit(onRegister)}
+          onReset={() => reset()}
+        />
       </div>
     </div>
 

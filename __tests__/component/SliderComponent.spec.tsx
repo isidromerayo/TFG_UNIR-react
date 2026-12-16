@@ -32,11 +32,11 @@ describe('SliderComponent', () => {
     expect(screen.getByText(/Encuentra tu curso/i)).toBeInTheDocument();
     
     // Verifica que el campo de búsqueda esté presente
-    const input = screen.getByPlaceholderText('nombre del curso');
+    const input = screen.getByPlaceholderText('ej. Angular…');
     expect(input).toBeInTheDocument();
     
     // Verifica que el botón de búsqueda esté presente
-    const button = screen.getByRole('button', { name: /search/i });
+    const button = screen.getByRole('button', { name: /buscar/i });
     expect(button).toBeInTheDocument();
   });
   
@@ -44,7 +44,7 @@ describe('SliderComponent', () => {
     render(<SliderComponent />);
     
     // Simula la entrada de texto en el campo de búsqueda
-    const input = screen.getByPlaceholderText('nombre del curso');
+    const input = screen.getByPlaceholderText('ej. Angular…');
     fireEvent.change(input, { target: { value: 'react' } });
     
     // Encuentra el formulario por su rol 'search'
@@ -56,29 +56,31 @@ describe('SliderComponent', () => {
     expect(mockPush).toHaveBeenCalledWith('/busqueda/react');
   });
   
-  it("debe manejar correctamente los espacios en blanco en la búsqueda", () => {
+  it("recorta el termino antes de navegar (F6)", () => {
     render(<SliderComponent />);
-    
-    // Simula la entrada de texto con espacios en blanco
-    const input = screen.getByPlaceholderText('nombre del curso');
+
+    const input = screen.getByPlaceholderText('ej. Angular…');
     fireEvent.change(input, { target: { value: '  react  ' } });
-    
-    // Encuentra el formulario por su rol 'search'
-    const form = screen.getByRole('search');
-    fireEvent.submit(form);
-    
-    // Verifica que se llamó a router.push con el término de búsqueda (incluyendo espacios)
-    expect(mockPush).toHaveBeenCalledWith('/busqueda/  react  ');
+    fireEvent.submit(screen.getByRole('search'));
+
+    expect(mockPush).toHaveBeenCalledWith('/busqueda/react');
   });
-  
-  it("debe manejar correctamente una búsqueda vacía", () => {
+
+  it("no navega con busqueda vacia: /busqueda/ rompia la ruta (F6)", () => {
     render(<SliderComponent />);
-    
-    // Encuentra el formulario por su rol 'search'
-    const form = screen.getByRole('search');
-    fireEvent.submit(form);
-    
-    // Verifica que se llamó a router.push con una cadena vacía
-    expect(mockPush).toHaveBeenCalledWith('/busqueda/');
+
+    fireEvent.submit(screen.getByRole('search'));
+
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("codifica el termino en la URL (F6)", () => {
+    render(<SliderComponent />);
+
+    const input = screen.getByPlaceholderText('ej. Angular…');
+    fireEvent.change(input, { target: { value: 'c++ & js' } });
+    fireEvent.submit(screen.getByRole('search'));
+
+    expect(mockPush).toHaveBeenCalledWith('/busqueda/c%2B%2B%20%26%20js');
   });
 });

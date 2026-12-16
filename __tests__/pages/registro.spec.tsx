@@ -289,4 +289,14 @@ describe('Registro Page', () => {
         });
     });
 
+  it('declara autocomplete, spellcheck y errores aria-vinculados (F3)', () => {
+    render(<Registro />);
+    const email = document.getElementById('email') as HTMLInputElement;
+    expect(email.getAttribute('autocomplete')).toBe('email');
+    expect(email.getAttribute('spellcheck')).toBe('false');
+    expect((document.getElementById('nombre') as HTMLInputElement).getAttribute('autocomplete')).toBe('given-name');
+    expect((document.getElementById('apellidos') as HTMLInputElement).getAttribute('autocomplete')).toBe('family-name');
+    expect((document.getElementById('pass') as HTMLInputElement).getAttribute('autocomplete')).toBe('new-password');
+    expect(email.getAttribute('aria-describedby')).toBe('email-error');
+  });
 });

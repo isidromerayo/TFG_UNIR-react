@@ -47,7 +47,9 @@ describe('Home Page', () => {
         (mockedApi.get as jest.Mock).mockReturnValue(new Promise(() => { }));
 
         render(<Home />);
-        expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
+        // F2.8: el slider sigue visible durante la carga (mock en este spec)
+        expect(screen.getByTestId('slider')).toBeInTheDocument();
     });
 
     it('renders data after fetch', async () => {
@@ -78,11 +80,12 @@ describe('Home Page', () => {
 
         render(<Home />);
 
+        // F2.13: el fallo ya no se traga; se muestra un estado de error con acción
         await waitFor(() => {
-            expect(screen.getByTestId('home-component')).toBeInTheDocument();
+            expect(screen.getByText(/No se han podido cargar los datos de la portada/)).toBeInTheDocument();
         });
-
+        expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
         expect(logger.error).toHaveBeenCalled();
-        expect(screen.getByText(/Items: 0/)).toBeInTheDocument();
+        expect(screen.queryByTestId('home-component')).not.toBeInTheDocument();
     });
 });

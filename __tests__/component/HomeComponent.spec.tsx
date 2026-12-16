@@ -45,7 +45,7 @@ describe("HomeComponent", () => {
 
     expect(screen.getByText("Cursos destacados")).toBeInTheDocument();
     expect(screen.getByText("Opiniones")).toBeInTheDocument();
-    expect(screen.getByText("Ultimas actualizaciones")).toBeInTheDocument();
+    expect(screen.getByText("Últimas actualizaciones")).toBeInTheDocument();
 
     expect(screen.getByText("Curso React")).toBeInTheDocument();
     expect(screen.getByText("Desc React")).toBeInTheDocument();
@@ -66,6 +66,6 @@ describe("HomeComponent", () => {
 
     expect(screen.getByText("Cursos destacados")).toBeInTheDocument();
     expect(screen.getByText("Opiniones")).toBeInTheDocument();
-    expect(screen.getByText("Ultimas actualizaciones")).toBeInTheDocument();
+    expect(screen.getByText("Últimas actualizaciones")).toBeInTheDocument();
   });
 });

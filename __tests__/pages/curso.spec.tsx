@@ -24,6 +24,10 @@ jest.mock('sweetalert2', () => ({
 // Mock de fetch global
 global.fetch = jest.fn();
 
+jest.mock('next/link', () => {
+    return ({ href, children }: any) => <a href={href}>{children}</a>;
+});
+
 // Mock de useRouter para evitar el error
 jest.mock('next/router', () => ({
     useRouter: () => ({
@@ -57,16 +61,39 @@ describe('Curso Page', () => {
             (global.fetch as jest.Mock).mockReturnValueOnce(new Promise(() => undefined));
 
             render(<CursoPage />);
-            expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+            expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
         });
 
-        it('debe mostrar "Curso no encontrado" cuando la API no devuelve datos', async () => {
+        it('debe mostrar "Curso no encontrado" con enlace de retorno cuando el backend responde 404', async () => {
             const CursoPage = (await import('../../pages/curso/[id]')).default;
 
-            (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false });
+            (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 404 });
 
             render(<CursoPage />);
             expect(await screen.findByText('Curso no encontrado')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Volver al inicio' })).toBeInTheDocument();
+        });
+
+        it('debe distinguir un fallo 5xx del 404 con estado de error propio (F1.12)', async () => {
+            const CursoPage = (await import('../../pages/curso/[id]')).default;
+
+            (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 503 });
+
+            render(<CursoPage />);
+            expect(await screen.findByText(/No se pudo cargar el curso/)).toBeInTheDocument();
+            expect(screen.queryByText('Curso no encontrado')).not.toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Volver al inicio' })).toBeInTheDocument();
+        });
+
+        it('debe mostrar el estado de error ante fallo de red (F1.12)', async () => {
+            const CursoPage = (await import('../../pages/curso/[id]')).default;
+            const { logger } = (await import('../../utils/logger')) as any;
+
+            (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('ECONNREFUSED'));
+
+            render(<CursoPage />);
+            expect(await screen.findByText(/No se pudo cargar el curso/)).toBeInTheDocument();
+            expect(logger.error).toHaveBeenCalledWith('Error fetching curso:', expect.any(Error));
         });
 
         it('debe renderizar el curso cuando la API devuelve datos', async () => {
