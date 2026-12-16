@@ -20,7 +20,7 @@
 
 .listado-categorias {
   border-top: 1px #b52e31 dotted;
-  padding: 2em !important;
+  padding: 2em;
 }
 
 .listado-categorias a {
@@ -28,7 +28,7 @@
 }
 
 .detalle-curso, .portada-cards, .detalle_opinion {
-  padding: 2.5em !important;
+  padding: 2.5em;
 }
 .sin-resultados {
   padding: 1em 2em;
@@ -137,7 +137,7 @@
 }
 
 .iconos-menu {
-  font-size: 1.1em !important;
+  font-size: 1.1em;
 }
 .boton-comprar {
   padding: 2em;
