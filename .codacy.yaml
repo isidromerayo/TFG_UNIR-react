@@ -7,3 +7,7 @@
 exclude_paths:
   - .github/workflows/**
   - pnpm-lock.yaml
+  # CSS vendido (template Logis / Bootstrap Icons): no se modifica
+  - public/assets/css/**
+  - styles/main.css
+  - styles/bootstrap-icons.css
