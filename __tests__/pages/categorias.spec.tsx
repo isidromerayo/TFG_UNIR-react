@@ -30,7 +30,10 @@ describe('Categorias Page', () => {
     it('renders loading state initially', () => {
         mockedApiGet.mockReturnValue(new Promise<never>(() => undefined));
         render(<Categorias />);
-        expect(screen.getByText('...Data Loading.....')).toBeInTheDocument();
+        const status = screen.getByRole('status');
+        expect(status).toHaveTextContent('Cargando…');
+        // F2.7/F2.13: el layout no desaparece durante la carga
+        expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
 
     it('renders categories after fetch', async () => {
@@ -55,7 +58,7 @@ describe('Categorias Page', () => {
         expect(screen.getByText('Web dev')).toBeInTheDocument();
         expect(screen.getByText('Backend')).toBeInTheDocument();
         // Check link existence (partial check)
-        expect(screen.getAllByText('ver cursos').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Ver cursos').length).toBeGreaterThan(0);
         expect(mockedLoggerError).not.toHaveBeenCalled();
     });
 
@@ -65,7 +68,7 @@ describe('Categorias Page', () => {
         render(<Categorias />);
 
         await waitFor(() => {
-            expect(screen.getByRole('heading', { name: /Categorias de nuestros cursos/i })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: /Categorías de nuestros cursos/i })).toBeInTheDocument();
         });
         expect(screen.queryByText('Frontend')).not.toBeInTheDocument();
         expect(mockedLoggerError).not.toHaveBeenCalled();
@@ -77,7 +80,7 @@ describe('Categorias Page', () => {
         render(<Categorias />);
 
         await waitFor(() => {
-            expect(screen.getByRole('heading', { name: /Categorias de nuestros cursos/i })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: /Categorías de nuestros cursos/i })).toBeInTheDocument();
         });
         expect(screen.queryByText('...Data Loading.....')).not.toBeInTheDocument();
         expect(mockedLoggerError).toHaveBeenCalledWith(

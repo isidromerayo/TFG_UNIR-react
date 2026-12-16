@@ -1,4 +1,5 @@
 import HeaderComponent from '../../components/HeaderComponent'
+import { stubCategorias, iniciarSesionFalsa } from '../support/component-stubs'
 
 describe('HeaderComponent', () => {
   beforeEach(() => {
@@ -19,33 +20,26 @@ describe('HeaderComponent', () => {
   context('Loading State', () => {
     it('should show loading message initially', () => {
       // Intercept API call with delay to see loading state
-      cy.intercept('GET', '**/categorias*', {
-        delay: 500,
-        body: {
-          _embedded: {
-            categorias: []
-          }
-        }
-      }).as('getCategorias')
+      stubCategorias({ delay: 500 })
 
       cy.mount(<HeaderComponent />)
       
-      // Should show loading message initially
-      cy.contains('...Data Loading.....').should('be.visible')
+      // F1.10: el header se renderiza siempre; solo el menú dinámico está cargando
+      cy.get('#navbar').should('exist')
+      cy.get('output.status-bloque').should('contain.text', 'Cargando')
       
       // Wait for API call to complete
       cy.wait('@getCategorias')
       
       // Loading should disappear
-      cy.contains('...Data Loading.....').should('not.exist')
+      cy.get('output.status-bloque').should('not.exist')
     })
   })
 
   context('Basic Rendering', () => {
     beforeEach(() => {
       // Mock successful API response
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
+      stubCategorias({
         body: {
           _embedded: {
             categorias: [
@@ -57,7 +51,7 @@ describe('HeaderComponent', () => {
             ]
           }
         }
-      }).as('getCategorias')
+      })
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -81,7 +75,7 @@ describe('HeaderComponent', () => {
       
       // Check main navigation items
       cy.contains('Home').should('be.visible')
-      cy.contains('Categorias').should('be.visible')
+      cy.contains('Categorías').should('be.visible')
       cy.get('a[href="/carrito"]').should('be.visible')
     })
 
@@ -91,7 +85,7 @@ describe('HeaderComponent', () => {
       
       // Should have either authenticated or unauthenticated menu
       cy.get('nav#navbar').should('contain.text', 'Home')
-      cy.get('nav#navbar').should('contain.text', 'Categorias')
+      cy.get('nav#navbar').should('contain.text', 'Categorías')
       
       // Should have either "Registro" or "Privado" (depending on auth state)
       cy.get('nav#navbar').then(($nav) => {
@@ -106,18 +100,8 @@ describe('HeaderComponent', () => {
   context('Authenticated User State', () => {
     beforeEach(() => {
       // Set token in localStorage to simulate authenticated user
-      cy.window().then((win) => {
-        win.localStorage.setItem('token', 'fake-jwt-token')
-      })
-
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: {
-          _embedded: {
-            categorias: []
-          }
-        }
-      }).as('getCategorias')
+      iniciarSesionFalsa()
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -136,68 +120,74 @@ describe('HeaderComponent', () => {
       // Check that private area dropdown exists
       cy.get('a[href="/mis-datos"]').should('exist')
       cy.get('a[href="/mis-cursos"]').should('exist')
-      cy.contains('desconectar').should('exist')
+      cy.get('button.logout-enlace').should('exist')
     })
   })
 
   context('API Error Handling', () => {
     it('should handle API errors gracefully', () => {
       // Mock API error
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 500,
-        body: { message: 'Internal Server Error' }
-      }).as('getCategorias')
+      stubCategorias({ statusCode: 500, body: { message: 'Internal Server Error' } })
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
 
-      // Component should still render main elements (it shows loading state on error)
-      cy.contains('...Data Loading.....').should('be.visible')
+      // F1.10: el header nunca desaparece; el estado de loading se resuelve
+      cy.get('#navbar').should('exist')
+      cy.get('output.status-bloque').should('not.exist')
     })
 
     it('should handle empty categories response', () => {
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: {
-          _embedded: {
-            categorias: []
-          }
-        }
-      }).as('getCategorias')
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
 
       // Component should render normally
       cy.get('nav#navbar').should('be.visible')
-      cy.contains('Categorias').should('be.visible')
+      cy.contains('Categorías').should('be.visible')
     })
   })
 
   context('Mobile Navigation Elements', () => {
     beforeEach(() => {
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: { _embedded: { categorias: [] } }
-      }).as('getCategorias')
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
     })
 
     it('should have mobile navigation toggles', () => {
-      // Check mobile navigation elements exist
-      cy.get('.mobile-nav-toggle.mobile-nav-show').should('exist')
-      cy.get('.mobile-nav-toggle.mobile-nav-hide').should('exist')
+      // F2.1: el toggle es un botón accesible (las clases del vendido se conservan)
+      cy.get('button.mobile-nav-toggle.mobile-nav-show').should('exist')
+      cy.get('button.mobile-nav-toggle.mobile-nav-hide').should('exist')
+    })
+
+    it('toggle accesible: botón enfocable por teclado que alterna aria-expanded (F2.1)', () => {
+      const show = 'button.mobile-nav-toggle.mobile-nav-show'
+      const hide = 'button.mobile-nav-toggle.mobile-nav-hide'
+
+      // <button> nativo ⇒ alcanzable con Tab y activable con Enter/espacio
+      cy.get(show).focus().then(($btn) => {
+        expect($btn[0]).to.equal(document.activeElement)
+      })
+      cy.get(show).should('have.attr', 'aria-expanded', 'false')
+      cy.get(show).should('have.attr', 'aria-controls', 'navbar')
+
+      cy.get(show).click()
+      cy.get(show).should('have.attr', 'aria-expanded', 'true')
+      cy.get('body').should('have.class', 'mobile-nav-active')
+
+      // al abrir, el botón visible es el de cerrar (el "show" pasa a d-none)
+      cy.get(hide).click()
+      cy.get(show).should('have.attr', 'aria-expanded', 'false')
+      cy.get('body').should('not.have.class', 'mobile-nav-active')
     })
   })
 
   context('Accessibility Features', () => {
     beforeEach(() => {
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: { _embedded: { categorias: [] } }
-      }).as('getCategorias')
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
@@ -209,7 +199,15 @@ describe('HeaderComponent', () => {
     })
 
     it('should have proper link titles', () => {
-      cy.get('a[href="/carrito"]').should('have.attr', 'title', 'carrito de la compra')
+      // F2.3: title corregido y nombre accesible fuera del icono
+      cy.get('a[href="/carrito"]').should('have.attr', 'title', 'Carrito de la compra')
+      cy.get('a[href="/carrito"]').should('contain.text', 'Carrito')
+      cy.get('a[href="/carrito"] i.bi-cart4').should('have.attr', 'aria-hidden', 'true')
+    })
+
+    it('el logo del header no es un h1 (F2.2)', () => {
+      cy.get('header#header h1').should('not.exist')
+      cy.get('header#header .logo .logo-text').should('have.text', 'TFG - FFJ: AEP')
     })
 
     it('should have proper semantic structure', () => {
@@ -222,23 +220,14 @@ describe('HeaderComponent', () => {
   context('Logout Functionality', () => {
     it('should have logout link when authenticated', () => {
       // Set up authenticated state
-      cy.window().then((win) => {
-        win.localStorage.setItem('token', 'fake-jwt-token')
-      })
-
-      cy.intercept('GET', '**/categorias*', {
-        statusCode: 200,
-        body: { _embedded: { categorias: [] } }
-      }).as('getCategorias')
+      iniciarSesionFalsa()
+      stubCategorias()
 
       cy.mount(<HeaderComponent />)
       cy.wait('@getCategorias')
 
-      // Should have logout link
-      cy.contains('desconectar').should('be.visible')
-      
-      // Should be clickable
-      cy.contains('desconectar').should('not.be.disabled')
+      // F2.9: logout es un botón accesible
+      cy.get('button.logout-enlace').should('be.visible').and('not.be.disabled')
     })
   })
 })

@@ -4,9 +4,10 @@ import Script from 'next/script'
 class MyDocument extends Document {
   render() {
     return (
-      <Html lang="en">
+      <Html lang="es">
         <Head>
-          <title>Frontend - React</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="theme-color" content="#7cc5d9" />
           <meta charSet="utf-8" />
           {/* eslint-disable-next-line @next/next/no-css-tags */}
           <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css" />
