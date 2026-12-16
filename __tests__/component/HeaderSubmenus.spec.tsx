@@ -1,28 +1,12 @@
 import { render, fireEvent, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-jest.mock('next/router', () => ({
-  useRouter: () => ({ route: '/', pathname: '/', query: {}, asPath: '/', push: jest.fn() }),
-}));
-jest.mock('next/link', () => {
-  return ({ href, children, ...rest }: any) => <a href={href} {...rest}>{children}</a>;
-});
-jest.mock('next/image', () => {
-  // eslint-disable-next-line @next/next/no-img-element
-  return ({ alt, ...rest }: any) => <img alt={alt} {...rest} />;
-});
-jest.mock('../../utils/api', () => ({
-  __esModule: true,
-  default: { get: jest.fn() },
-}));
-jest.mock('../../utils/logger', () => ({
-  logger: { log: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
-}));
-jest.mock('../../services', () => ({
-  getToken: jest.fn(() => 'token-fijo'),
-  removeToken: jest.fn(),
-  removeUser: jest.fn(),
-}));
+jest.mock('next/router', () => require('../support/mocks').mockNextRouter());
+jest.mock('next/link', () => require('../support/mocks').mockNextLink());
+jest.mock('next/image', () => require('../support/mocks').mockNextImage());
+jest.mock('../../utils/api', () => require('../support/mocks').mockApi());
+jest.mock('../../utils/logger', () => require('../support/mocks').mockLogger());
+jest.mock('../../services', () => require('../support/mocks').mockServices('token-fijo'));
 
 import HeaderComponent from '../../components/HeaderComponent';
 
@@ -60,5 +44,16 @@ describe('submenús del drawer móvil (F6)', () => {
 
     const submenu = padre.parentElement?.querySelector('ul');
     expect(submenu?.className || '').not.toContain('dropdown-active');
+  });
+
+  it('en móvil el click del enlace padre Privado alterna su submenú', async () => {
+    movil(true);
+    render(<HeaderComponent />);
+
+    const padre = await screen.findByRole('link', { name: /privado/i });
+    fireEvent.click(padre);
+
+    const submenu = padre.parentElement?.querySelector('ul');
+    expect(submenu?.className).toContain('dropdown-active');
   });
 });

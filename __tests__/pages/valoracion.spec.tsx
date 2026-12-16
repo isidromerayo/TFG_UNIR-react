@@ -4,9 +4,7 @@ import { render, screen } from '@testing-library/react';
 // Mock global fetch
 global.fetch = jest.fn();
 
-jest.mock('next/link', () => {
-  return ({ href, children }: any) => <a href={href}>{children}</a>;
-});
+jest.mock('next/link', () => require('../support/mocks').mockNextLink());
 
 const okJson = (data: unknown) => ({
   ok: true,
