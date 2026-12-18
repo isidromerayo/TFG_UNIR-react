@@ -144,8 +144,10 @@ docker run --rm -p 8080:8080 isidromerayo/frontend-react-tfg:0.3.2
 La URL de la API (`NEXT_PUBLIC_API_URL`) se inlinea en la build con
 `https://tfg-api.estilolibre.eu/api`. El workflow `Release` publica
 `isidromerayo/frontend-react-tfg:<version>` y `:latest` en Docker Hub, crea el tag y la
-GitHub Release; el despliegue en el homelab (Coolify,
-`https://tfg-react.estilolibre.eu`) lo gobierna la última release mediante un poller.
+GitHub Release. El workflow `Deploy to Coolify` (`.github/workflows/deploy.yml`) conecta
+por Tailscale, actualiza el tag de la aplicación y lanza el despliegue en Coolify
+(`https://tfg-react.estilolibre.eu`). Si faltan los secretos de Tailscale o Coolify, el
+poller de la LAN sigue como respaldo.
 
 ### Linter
 
