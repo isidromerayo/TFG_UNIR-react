@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Etapa 1: build de Next.js con pnpm (version fijada en package.json)
 # -----------------------------------------------------------------------------
-FROM docker.io/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS build
+FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /app
 
 # corepack instala la version exacta de pnpm declarada en packageManager.
@@ -25,7 +25,7 @@ RUN pnpm run build
 # -----------------------------------------------------------------------------
 # Etapa 2: runtime Node no privilegiado con el servidor standalone de Next.js
 # -----------------------------------------------------------------------------
-FROM docker.io/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS runtime
+FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runtime
 
 # El tag fijado por digest puede ser anterior a los parches de los repos Alpine
 # (OpenSSL, busybox, zlib...). apk upgrade los trae en el build para que Grype no
