@@ -9,10 +9,12 @@ export default function FooterComponent() {
               &copy; Copyright <strong><span>UNIR TFG - Frameworks frontend JavaScript: Análisis y estudio
                 práctico</span></strong>. Todos los derechos reservados
             </div>
-            <div className="credits">
-              Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+            <div className="footer-meta">
+              <div className="credits">
+                Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+              </div>
+              <p className="app-version">Versión v{process.env.NEXT_PUBLIC_APP_VERSION ?? '0.0.0'}</p>
             </div>
-            <p className="app-version">Versión v{process.env.NEXT_PUBLIC_APP_VERSION ?? '0.0.0'}</p>
           </div>
         </div>
 
