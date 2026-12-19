@@ -65,20 +65,26 @@ function Categoria({ data, error = false }: Readonly<{ data?: CategoriaType | nu
           <div className="sin-resultados">Sin cursos en esta categoría</div>
         )}
 
-        {cursos.map(curso => (
-          <section className="listado-categorias" key={curso.id}>
-            <div>
-              <h2> {curso.titulo} </h2>
+        <div className="row gy-4">
+          {cursos.map(curso => (
+            <div className="col-lg-4 col-md-6" key={curso.id}>
+              <section className="ui-card listado-categorias">
+                <h2>{curso.titulo}</h2>
+                {curso.descripcion && <p className="description">{curso.descripcion}</p>}
+                <p className="description ui-card-meta">
+                  {curso.valoracionMedia != null && (
+                    <span className="ui-chip ui-chip--rating"><i className="bi bi-star-fill" aria-hidden="true"></i> Valoración media: <b>{curso.valoracionMedia}/5</b></span>
+                  )}
+                  {curso.precio != null && (
+                    <span className="ui-chip ui-chip--price"><i className="bi bi-tag" aria-hidden="true"></i> precio: {formateaMoneda(curso.precio)}</span>
+                  )}
+                </p>
+                <Link href={`/curso/${curso.id}`} className="ui-link-arrow"><span>Detalle del curso</span><i
+                  className="bi bi-arrow-right" aria-hidden="true"></i></Link>
+              </section>
             </div>
-            <div>
-              Valoración media: {curso.valoracionMedia} / precio: {formateaMoneda(curso.precio)}
-            </div>
-            <div>
-              <Link href={`/curso/${curso.id}`}><span>Detalle del curso</span><i
-                className="bi bi-arrow-right" aria-hidden="true"></i></Link>
-            </div>
-          </section>
-        ))}
+          ))}
+        </div>
       </div>
 
     </div>
