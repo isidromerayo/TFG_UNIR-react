@@ -56,7 +56,7 @@ function Categoria({ data, error = false }: Readonly<{ data?: CategoriaType | nu
       {loading && (
         <output className="sin-resultados status-bloque">Cargando…</output>
       )}
-      <h1>Categoría <span className="destacar-palabra"> {data.nombre}</span>, sus cursos…</h1>
+      <h1>Categoría <span className="destacar-palabra"> {data.nombre}</span></h1>
       <div>
         {!loading && errorCursos && (
           <output className="sin-resultados status-bloque">No se han podido cargar los cursos de la categoría.</output>
