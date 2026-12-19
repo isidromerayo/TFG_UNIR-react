@@ -155,6 +155,10 @@ pinned to a 40-char SHA, secrets never used in `if:` (guard with `if: env.X != '
 
 ## Branch Policy (MUST)
 
+- **Before opening a PR:** with backend on `:8080` and the dev server running, execute
+  `pnpm a11y` and require **8/8 URLs with 0 errors**; do not open the PR if it fails. Include the
+  result in the PR description. `a11y.yml` is informational and not a merge gate, so this check is
+  the PR author's responsibility (see `docs/accessibility.md`).
 - **NEVER commit or push directly to `main`/`master`.** No force-push either.
 - All changes go through a branch + PR: prefixes `feature/`, `fix/`, `docs/`, `ci/`, `chore/`,
   `security/`, `release/`.
