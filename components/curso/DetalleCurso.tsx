@@ -13,10 +13,10 @@ export default function DetalleCurso({ curso, onComprar }: DetalleCursoProps) {
       <section className="detalle-curso">
         <p className="detalle-descripcion">{curso.descripcion}</p>
         <div className="detalle-meta">
-          <span className="ui-chip ui-chip--rating"><i className="bi bi-star-fill" aria-hidden="true"></i> Valoración: <b>{curso.valoracionMedia}/5</b></span>
-          <span className="ui-chip ui-chip--price"><i className="bi bi-tag" aria-hidden="true"></i> Precio {formateaMoneda(curso.precio)}</span>
-          <span className="ui-chip ui-chip--date"><i className="bi bi-calendar3" aria-hidden="true"></i> Creado: {formateaFecha(curso.fechaCreacion)}</span>
-          <span className="ui-chip ui-chip--date"><i className="bi bi-calendar3" aria-hidden="true"></i> actualizado: {formateaFecha(curso.fechaActualizacion)}</span>
+          <span className="ui-chip ui-chip-rating"><i className="bi bi-star-fill" aria-hidden="true"></i> Valoración: <b>{curso.valoracionMedia}/5</b></span>
+          <span className="ui-chip ui-chip-price"><i className="bi bi-tag" aria-hidden="true"></i> Precio {formateaMoneda(curso.precio)}</span>
+          <span className="ui-chip ui-chip-date"><i className="bi bi-calendar3" aria-hidden="true"></i> Creado: {formateaFecha(curso.fechaCreacion)}</span>
+          <span className="ui-chip ui-chip-date"><i className="bi bi-calendar3" aria-hidden="true"></i> actualizado: {formateaFecha(curso.fechaActualizacion)}</span>
         </div>
         {curso.instructor && (
           <p className="info-instructor detalle-instructor">

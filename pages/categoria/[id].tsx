@@ -73,10 +73,10 @@ function Categoria({ data, error = false }: Readonly<{ data?: CategoriaType | nu
                 {curso.descripcion && <p className="description">{curso.descripcion}</p>}
                 <p className="description ui-card-meta">
                   {curso.valoracionMedia != null && (
-                    <span className="ui-chip ui-chip--rating"><i className="bi bi-star-fill" aria-hidden="true"></i> Valoración media: <b>{curso.valoracionMedia}/5</b></span>
+                    <span className="ui-chip ui-chip-rating"><i className="bi bi-star-fill" aria-hidden="true"></i> Valoración media: <b>{curso.valoracionMedia}/5</b></span>
                   )}
                   {curso.precio != null && (
-                    <span className="ui-chip ui-chip--price"><i className="bi bi-tag" aria-hidden="true"></i> precio: {formateaMoneda(curso.precio)}</span>
+                    <span className="ui-chip ui-chip-price"><i className="bi bi-tag" aria-hidden="true"></i> precio: {formateaMoneda(curso.precio)}</span>
                   )}
                 </p>
                 <Link href={`/curso/${curso.id}`} className="ui-link-arrow"><span>Detalle del curso</span><i
