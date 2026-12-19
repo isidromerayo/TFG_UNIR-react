@@ -58,7 +58,7 @@
     "@cypress/webpack-preprocessor": "^8.0.0",
     "@istanbuljs/nyc-config-typescript": "^1.0.2",
     "@jest/globals": "30.5.2",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "babel-jest": "30.5.2",
     "babel-plugin-istanbul": "^8.0.0",
