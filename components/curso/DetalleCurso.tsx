@@ -9,7 +9,7 @@ interface DetalleCursoProps {
 export default function DetalleCurso({ curso, onComprar }: DetalleCursoProps) {
   return (
     <>
-      <h1>{curso.titulo}</h1>
+      <h1 className="ui-section-title">{curso.titulo}</h1>
       <section className="detalle-curso">
         <p className="detalle-descripcion">{curso.descripcion}</p>
         <div className="detalle-meta">

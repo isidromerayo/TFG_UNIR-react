@@ -39,7 +39,7 @@ const Categorias: NextPage = () => {
 
   return (
     <div className="container pagina-datos">
-      <h1>Categorías de nuestros cursos</h1>
+      <h1 className="ui-section-title">Categorías de nuestros cursos</h1>
 
       {renderCuerpo()}
     </div>
