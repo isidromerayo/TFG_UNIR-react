@@ -9,31 +9,33 @@ interface DetalleCursoProps {
 export default function DetalleCurso({ curso, onComprar }: DetalleCursoProps) {
   return (
     <>
-      <h1>{curso.titulo}</h1>
+      <h1 className="ui-section-title">{curso.titulo}</h1>
       <section className="detalle-curso">
-        <p>{curso.descripcion}</p>
-        <p className="description">Valoración: <b>{curso.valoracionMedia}/5</b></p>
-        <p className="description">Precio {formateaMoneda(curso.precio)}</p>
-        <p className="descripcion">
-          Creado: {formateaFecha(curso.fechaCreacion)} / actualizado: {formateaFecha(curso.fechaActualizacion)}
-        </p>
+        <p className="detalle-descripcion">{curso.descripcion}</p>
+        <div className="detalle-meta">
+          <span className="ui-chip ui-chip-rating"><i className="bi bi-star-fill" aria-hidden="true"></i> Valoración: <b>{curso.valoracionMedia}/5</b></span>
+          <span className="ui-chip ui-chip-price"><i className="bi bi-tag" aria-hidden="true"></i> Precio {formateaMoneda(curso.precio)}</span>
+          <span className="ui-chip ui-chip-date"><i className="bi bi-calendar3" aria-hidden="true"></i> Creado: {formateaFecha(curso.fechaCreacion)}</span>
+          <span className="ui-chip ui-chip-date"><i className="bi bi-calendar3" aria-hidden="true"></i> actualizado: {formateaFecha(curso.fechaActualizacion)}</span>
+        </div>
         {curso.instructor && (
-          <p className="info-instructor">
-            Profesor/a <span>
-              {curso.instructor.nombre} {curso.instructor.apellidos}
+          <p className="info-instructor detalle-instructor">
+            <i className="bi bi-person-circle" aria-hidden="true"></i>
+            <span>
+              <strong>Profesor/a:</strong> {curso.instructor.nombre} {curso.instructor.apellidos}
+              {curso.instructor.descripcion && ` “${curso.instructor.descripcion}”`}
             </span>
-            {curso.instructor.descripcion && ` “${curso.instructor.descripcion}”`}
           </p>
         )}
-        <p>
+        <div className="detalle-acciones">
           <button
             type="button"
-            className="btn btn-primary borrar-form"
+            className="btn btn-primary"
             onClick={onComprar}
           >
             Comprar curso
           </button>
-        </p>
+        </div>
       </section>
     </>
   );

@@ -39,7 +39,7 @@ const Categorias: NextPage = () => {
 
   return (
     <div className="container pagina-datos">
-      <h1>Categorías de nuestros cursos</h1>
+      <h1 className="ui-section-title">Categorías de nuestros cursos</h1>
 
       {renderCuerpo()}
     </div>
@@ -59,18 +59,20 @@ const Categorias: NextPage = () => {
     if (categorias.length === 0) {
       return <div className="sin-resultados">Sin categorías por ahora.</div>;
     }
-    return categorias.map((categoria) => (
-      <section className="listado-categorias" key={categoria.id}>
-        <div>
-          <h2>{categoria.nombre}</h2>
-        </div>
-        <div>
-          {categoria.descripcion}
-          <Link href={`/categoria/${categoria.id}`}><span>Ver cursos</span><i
-            className="bi bi-arrow-right" aria-hidden="true"></i></Link>
-        </div>
-      </section>
-    ));
+    return (
+      <div className="row gy-4">
+        {categorias.map((categoria) => (
+          <div className="col-lg-4 col-md-6" key={categoria.id}>
+            <section className="ui-card listado-categorias">
+              <h2>{categoria.nombre}</h2>
+              <p className="description">{categoria.descripcion}</p>
+              <Link href={`/categoria/${categoria.id}`} className="ui-link-arrow"><span>Ver cursos</span><i
+                className="bi bi-arrow-right" aria-hidden="true"></i></Link>
+            </section>
+          </div>
+        ))}
+      </div>
+    );
   }
 }
 
