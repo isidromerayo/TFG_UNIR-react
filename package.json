@@ -117,7 +117,12 @@
       "minimatch@>=11.0.0 <11.0.8": ">=11.0.8",
       "glob@>=9.0.0 <14.0.6": "^14.0.6",
       "globby": "^11.1.0",
-      "@jest/reporters>glob": "^14.0.6"
+      "@jest/reporters>glob": "^14.0.6",
+      "domutils": ">=4.1.2",
+      "parse5": ">=8.1.1"
+    },
+    "patchedDependencies": {
+      "domutils@4.1.2": "patches/domutils@4.1.2.patch"
     }
   }
 }

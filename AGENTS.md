@@ -223,6 +223,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## CVE Lite CLI (OWASP)
 
 - Versión fijada en `.security-tools.env` (`CVE_LITE_VERSION=1.50.0`); job `cve-lite` en `security.yml` con `OWASP/cve-lite-cli` fijada a SHA (`v1.50.0`), SARIF a Code Scanning y comentario delta en PR.
-- `pnpm security:cve-lite` ejecuta el gate local `--prod-only --fail-on high` sobre `.cve-lite/baseline.json`, escribe `reports/cve-lite/` y audita los 36 overrides cuando hay `node_modules`.
+- `pnpm security:cve-lite` ejecuta el gate local `--prod-only --fail-on high` sobre `.cve-lite/baseline.json`, escribe `reports/cve-lite/` y audita los 38 overrides cuando hay `node_modules`.
 - Sólo se acepta un advisory **sin parche**, con `reason` + `expires` en `.cve-lite/baseline.json` y espejo en `docs/security/accepted-advisories.md`; `pnpm security:accepted` lo revisa.
 - Límites: backend fuera; hallazgos dev-only fuera del gate; higiene de overrides parcial en CI (sin `node_modules` se omiten OA004/OA006/OA008/OA009); sin modo `fix` en CI. Detalle en `docs/security/cve-lite-cli.md` y línea base en `docs/security/cve-lite-baseline.md`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
