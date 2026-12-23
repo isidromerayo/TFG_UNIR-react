@@ -20,6 +20,7 @@ pnpm cypress:component          # 14 component tests
 pnpm cypress:e2e                # needs `pnpm build && pnpm start` (visits :3000, no backend)
 pnpm a11y                       # pa11y-ci — needs dev server + backend :8080 with data + system Chrome
 pnpm security                   # scripts/security-check.sh (audit + OSV + accepted advisories)
+pnpm security:cve-lite          # CVE Lite CLI gate (prod) + baseline + overrides locales
 pnpm security:accepted          # fails as soon as OSV publishes a fix for an accepted advisory
 ```
 
@@ -218,3 +219,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Versiones en `.sca-tools.env`; imágenes base fijadas por digest y renovadas por Dependabot (`docker`).
 - Excepciones en `.grype.yaml`, siempre registradas en `docs/security/accepted-advisories.md`.
 - Detalle: `docs/security/sca-tooling.md`.
+
+## CVE Lite CLI (OWASP)
+
+- Versión fijada en `.security-tools.env` (`CVE_LITE_VERSION=1.50.0`); job `cve-lite` en `security.yml` con `OWASP/cve-lite-cli` fijada a SHA (`v1.50.0`), SARIF a Code Scanning y comentario delta en PR.
+- `pnpm security:cve-lite` ejecuta el gate local `--prod-only --fail-on high` sobre `.cve-lite/baseline.json`, escribe `reports/cve-lite/` y audita los 36 overrides cuando hay `node_modules`.
+- Sólo se acepta un advisory **sin parche**, con `reason` + `expires` en `.cve-lite/baseline.json` y espejo en `docs/security/accepted-advisories.md`; `pnpm security:accepted` lo revisa.
+- Límites: backend fuera; hallazgos dev-only fuera del gate; higiene de overrides parcial en CI (sin `node_modules` se omiten OA004/OA006/OA008/OA009); sin modo `fix` en CI. Detalle en `docs/security/cve-lite-cli.md` y línea base en `docs/security/cve-lite-baseline.md`.
