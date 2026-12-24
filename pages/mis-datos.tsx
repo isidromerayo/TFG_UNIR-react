@@ -1,14 +1,19 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { NextPage } from 'next'
 import { getToken, getUser } from '../services'
-import { Usuario, NextRequestResponse } from '../types'
+import { Usuario } from '../types'
 
 const MisDatos: NextPage = () => {
-
+  const router = useRouter()
   const [usuario, setUsuario] = useState<Usuario | null>(null)
 
   useEffect(() => {
+    if (!getToken()) {
+      void router.push('/acceso')
+      return
+    }
     setUsuario(getUser())
   }, [])
 
@@ -35,15 +40,5 @@ const MisDatos: NextPage = () => {
   )
 }
 
-
-export function getServerSideProps({ res }: NextRequestResponse) {
-  const token = getToken();
-  if (!token) {
-    res.writeHead(307, { Location: "/acceso" });
-    res.end();
-  }
-  return { props: {} };
-
-}
 
 export default MisDatos
