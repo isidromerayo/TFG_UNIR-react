@@ -1,15 +1,19 @@
+import { useState } from 'react'
 import { NextPage } from 'next'
 import { useCartStore } from '../store/useCartStore';
-import { getToken } from '../services/session';
+import { getToken, getUser } from '../services/session';
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/router';
-import { CartItem } from '../types';
+import { CartItem, Usuario } from '../types';
 import { logger } from '../utils/logger';
 import { formateaMoneda } from '../utils/format';
+import api from '../utils/api';
+import { API_URL } from '../utils/constants';
 
 const Carrito: NextPage = () => {
 
     const router = useRouter()
+    const [enviando, setEnviando] = useState<boolean>(false);
     
     const cart = useCartStore(state => state.cart); 
     const totalCompra = cart.reduce((acc, product: CartItem) => acc + product.precio * product.quantity, 0);
@@ -34,28 +38,51 @@ const Carrito: NextPage = () => {
             });
        }
 
-       const realizarCompra = ():void =>{
-            if (getToken()) {
-            Swal.fire({
+       const enviarCompra = async (usuarioId: number, ids: number[]): Promise<void> => {
+            // text/uri-list real: una URI por línea. El backend extrae el id final
+            // de cada línea para asociar los cursos comprados al usuario.
+            const uriList = ids.map((id) => `${API_URL}/cursos/${id}`).join('\n');
+            setEnviando(true);
+            try {
+                await api.post(`/usuarios/${usuarioId}/misCursosComprados`, uriList, {
+                    headers: { 'Content-Type': 'text/uri-list' }
+                });
+                logger.debug('Compra procesada para el usuario', usuarioId);
+                removeAllFromCart();
+                await router.push('/mis-cursos');
+                await Swal.fire('Compra', 'Procesada la compra correctamente');
+            } catch (error) {
+                logger.error('Error en compra:', error);
+                await Swal.fire('Compra', 'No se ha podido procesar la compra', 'error');
+            } finally {
+                setEnviando(false);
+            }
+       }
+
+       const realizarCompra = (): void => {
+            const usuario: Usuario | null = getUser();
+            const usuarioId = usuario?.id;
+            if (!getToken() || !usuarioId) {
+                void Swal.fire({ title: 'Debe tener iniciada sesión para comprar' })
+                void router.push('/acceso');
+                return;
+            }
+
+            // Un mismo curso con quantity > 1 solo debe comprarse una vez.
+            const ids = cart
+                .map((product: CartItem) => product.id)
+                .filter((id, index, all) => all.indexOf(id) === index);
+            void Swal.fire({
                 title: '¿Estás seguro de realizar la compra?',
                 text: "No se puede deshacer",
                 showCancelButton: true
-              }).then((result) => {
+            }).then((result) => {
                 if (result.isConfirmed) {
-                  logger.debug("inicio de transacción de compra")
-                  removeAllFromCart();
-                  void router.push("/mis-cursos");
-                  Swal.fire('Compra','Procesada la compra correctamente');
+                    void enviarCompra(usuarioId, ids);
                 }
-              }).catch((error) => {
-                logger.error('Error en compra:', error)
-              });
-          }
-          else {
-            Swal.fire({ title: 'Debe tener iniciada sesión para comprar' })
-            void router.push("/acceso");
-          }
-
+            }).catch((error: unknown) => {
+                logger.error('Error en compra:', error);
+            });
        }
 
        return (
@@ -75,7 +102,7 @@ const Carrito: NextPage = () => {
             </ul>
         <div className="total-carrito">Total: <span className="destacar-info">{ formateaMoneda(totalCompra) }</span></div>
         <div className="boton-comprar">
-          <button type="button" className="btn btn-primary" onClick={realizarCompra}>Finalizar compra</button>
+          <button type="button" className="btn btn-primary" onClick={realizarCompra} disabled={enviando}>Finalizar compra</button>
 
         </div>
       </div>

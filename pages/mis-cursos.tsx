@@ -1,19 +1,33 @@
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/router'
 import { NextPage } from 'next'
 import { getToken, getUser } from '../services';
-import { Usuario, Curso, ApiError, CursoEmbedded, NextRequestResponse } from '../types';
+import { Usuario, Curso, ApiError, CursoEmbedded } from '../types';
 import api from '../utils/api';
 import { logger } from '../utils/logger';
 
+type CursosResponse = Curso[] | Partial<CursoEmbedded>;
+
+function extraerCursos(data: CursosResponse): Curso[] {
+    if (Array.isArray(data)) {
+        return data;
+    }
+    const cursos = data._embedded?.cursos;
+    return Array.isArray(cursos) ? cursos : [];
+}
+
 const MisCursos: NextPage = () => {
+    const router = useRouter();
     const [cursos, setCursos] = useState<Curso[]>([]);
     const [cargando, setCargando] = useState<boolean>(true);
     const [error, setError] = useState<boolean>(false);
 
-    const cargarCursos = () => {
+    const cargarCursos = (): Promise<void> => {
+        const token = getToken();
         const usuario: Usuario | null = getUser();
-        if (!usuario?.id) {
+        if (!token || !usuario?.id) {
             setCargando(false);
+            void router.push('/acceso');
             return Promise.resolve();
         }
 
@@ -21,15 +35,8 @@ const MisCursos: NextPage = () => {
         setError(false);
         // La cabecera Authorization la añade el interceptor de utils/api.ts;
         // el 401 (sesión ausente o caducada) lo trata el interceptor de sesión
-        return api.get<CursoEmbedded>(`/usuarios/${usuario.id}/cursos`).then((response) => {
-            const embedded = response.data._embedded.cursos;
-            if (Array.isArray(embedded)) {
-                setCursos(embedded);
-            } else if (Array.isArray(response.data)) {
-                setCursos(response.data);
-            } else {
-                setCursos([]);
-            }
+        return api.get<CursosResponse>(`/usuarios/${usuario.id}/cursos`).then((response) => {
+            setCursos(extraerCursos(response.data));
         }).catch((err: unknown) => {
             const apiError = err as ApiError;
             logger.error('Error al cargar los cursos matriculados:', {
@@ -79,15 +86,5 @@ const MisCursos: NextPage = () => {
         return <p>No tienes cursos matriculados.</p>;
     }
 }
-
-export function getServerSideProps({ res }: NextRequestResponse) {
-    const token = getToken();
-    if (!token) {
-      res.writeHead(307, { Location: "/acceso" });
-      res.end();
-    }
-    return { props: {} };
-  
-  }
 
 export default MisCursos
