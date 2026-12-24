@@ -37,7 +37,7 @@
     "security:outdated": "pnpm outdated"
   },
   "dependencies": {
-    "@hookform/resolvers": "^6.0.2",
+    "@hookform/resolvers": "^7.0.22",
     "@types/node": "26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
