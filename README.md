@@ -367,7 +367,7 @@ Análisis estático de seguridad (`github/codeql-action`) con el análisis `java
 #### Security Workflow (security.yml)
 
 Auditoría de seguridad multi-herramienta (diaria 2 AM UTC, push y PRs a `main`):
-- pnpm audit, npm audit, outdated check, Snyk (opcional vía `SNYK_TOKEN`) y OSV Scanner (`google/osv-scanner-action/osv-scanner-action@<sha>`, serie v2.5.0)
+- pnpm audit, npm audit, outdated check, Snyk (opcional vía `SNYK_TOKEN`) y OSV Scanner (`google/osv-scanner-action/osv-scanner-action@<sha>`, versión v2.8.1)
 - Sube reportes como artifacts y crea issues/comentarios automáticos (permisos `issues: write` y `pull-requests: write`)
 - Pasos con secretos protegidos con `if: env.X != ''` (los secretos no son válidos en condiciones `if:`)
 
