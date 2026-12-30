@@ -364,6 +364,10 @@ Ejecuta la suite de pruebas completa (Jest unitarias, tests de componentes Cypre
 
 Análisis estático de seguridad (`github/codeql-action`) con el análisis `javascript-typescript`, resultados en **Security → Code Scanning**.
 
+#### Notify Monorepo (notify-monorepo.yml)
+
+Envía un evento `repository_dispatch` (`submodule-updated`) al monorepo en cada push a `main` para actualizar su puntero de submódulo. Requiere el secreto `MONOREPO_DISPATCH_TOKEN` con permiso de escritura sobre `isidromerayo/TFG_UNIR-monorepo`.
+
 #### Security Workflow (security.yml)
 
 Auditoría de seguridad multi-herramienta (diaria 2 AM UTC, push y PRs a `main`):
