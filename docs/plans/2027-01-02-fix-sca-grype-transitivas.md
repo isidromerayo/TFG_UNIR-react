@@ -55,6 +55,8 @@ dejan fuera de este arreglo.
 6. `pnpm cypress:component` → 16/16 tests.
 7. `pnpm build` → OK.
 8. `pnpm audit --prod` → sin vulnerabilidades; `pnpm security:accepted` → OK.
+9. `pnpm a11y` con backend en `:8080` (imagen `spring-backend-tfg:latest` + semilla
+   Postgres) y `pnpm dev` en `:3000` → **8/8 URLs, 0 errores**.
 
 ## Decisiones de diseño
 
