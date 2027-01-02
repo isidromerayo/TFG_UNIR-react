@@ -84,6 +84,13 @@ updates:
       # Ignorar actualizaciones mayores de Cypress
       - dependency-name: "cypress"
         update-types: ["version-update:semver-major"]
+
+      # Gestionados por pnpm.overrides (fix(deps) overrides-seguridad): no abrir PRs que los re-bajen
+      - dependency-name: "glob"
+      - dependency-name: "minimatch"
+      - dependency-name: "css-what"
+      - dependency-name: "postcss-selector-parser"
+      - dependency-name: "semver"
   
   # Mantener GitHub Actions actualizadas
   - package-ecosystem: "github-actions"
